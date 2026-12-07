@@ -51,7 +51,15 @@ if (!args.includes('--si')) {
 
 writeFileSync(destino, JSON.stringify(construirConfig(incluirPlaywright), null, 2) + '\n', 'utf8');
 console.log('\n✔ Escrito: .mcp.json (ignorado en Git para no dar conflictos entre Windows y Mac).');
-console.log('Si usas Claude Code, también puedes añadirlos con:');
+console.log('\nSi usas Codex CLI, añádelos directamente en una terminal normal de VS Code:');
+console.log('  codex mcp add sanity --url https://mcp.sanity.io');
+console.log('  codex mcp add netlify --url https://mcp.netlify.com/mcp');
+if (incluirPlaywright) {
+  console.log('  codex mcp add playwright -- npx -y @playwright/mcp@latest');
+}
+console.log('  codex mcp list');
+console.log('  (Después, cierra la terminal donde tengas abierto Codex y vuelve a abrir `codex`.)');
+console.log('\nSi usas Claude Code, puedes añadirlos con:');
 console.log('  claude mcp add --transport http sanity https://mcp.sanity.io');
 console.log('  claude mcp add --transport http netlify https://mcp.netlify.com/mcp');
 if (incluirPlaywright) {

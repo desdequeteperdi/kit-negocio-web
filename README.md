@@ -20,7 +20,8 @@ Base común del curso (`COMM0006` / `IFCT029PO`). Reúne en un solo repositorio 
 - [GUIA-MODULOS.md](GUIA-MODULOS.md): funciones opcionales (consulta por WhatsApp + hoja de Google y reservas con Google Calendar).
 - [GUIA-PANEL.md](GUIA-PANEL.md): usar el panel día a día.
 - [CALENDARIO-EDITORIAL.md](CALENDARIO-EDITORIAL.md): plantilla de calendario semanal y flujo práctico «1 artículo del blog → 3 piezas para redes».
-- [CAMBIOS.md](CAMBIOS.md): historial de mejoras del kit y qué pasos extra hay que hacer al actualizar tu fork (`Sync fork` + `git pull`).
+- [FRASES-AGENTE.md](FRASES-AGENTE.md): chuleta rápida de frases listas para pedirle cambios al agente (arranque, actualizar desde origen, diseño sin romper Sanity, rescate y comprobaciones).
+- [CAMBIOS.md](CAMBIOS.md): historial de mejoras del kit y qué pasos extra hay que hacer al actualizar tu fork (`Sync fork` o `upstream` + `git pull`).
 - [AGENTS.md](AGENTS.md) *(y [CLAUDE.md](CLAUDE.md))*: mapa técnico y reglas para modificar Astro y Sanity con un agente de código.
 
 ## Qué incluye

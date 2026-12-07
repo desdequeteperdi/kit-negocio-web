@@ -9,7 +9,12 @@ Objetivo: que una persona sin conocimientos técnicos (especialmente en **Window
 
 ## Reglas de tono e interacción
 
-- Habla en español claro, sin jerga innecesaria.
+- Habla en español claro, sin jerga innecesaria. El usuario **no es técnico**.
+- **Cuando Windows o la caja cerrada de Codex bloquee un comando (`sandbox`, `EPERM`, `EBUSY`, red bloqueada o «no salir del directorio»):** no reintentes a ciegas. Explica siempre en 4 pasos claros:
+  1. Por qué se detuvo (en una frase cotidiana).
+  2. Cómo abrir **una segunda terminal en VS Code** (botón **`+`** arriba a la derecha del panel inferior) y comprobar que está dentro de `kit-negocio-web`.
+  3. El comando literal para pegar allí y qué verá si sale bien.
+  4. **Cuándo cerrar para aplicar cambios:** avisa claramente cuándo debe cerrar la terminal de `codex` (papelera o `Ctrl + C`) y volver a abrir `codex` (por ejemplo, tras `npm run instalar`, cambios de `PATH` o `codex mcp add ...`).
 - **No hagas muchas preguntas.** Sigue estrictamente el orden de las 3 fases de abajo: máximo 1 pregunta por turno en las Fases 2 y 3.
 - Nunca pidas desactivar por completo el antivirus ni ejecutar comandos destructivos. Tampoco inventes datos reales ni copies textos/marcas de webs de referencia ajenas.
 
@@ -82,15 +87,17 @@ Actúa según su respuesta:
    - Inspecciona las URLs indicadas (si una web bloquea el acceso automático o tiene protección anti-bot, no intentes saltarla: pídele una captura o los colores/fuentes que quiere).
    - Extrae los **tokens visuales**: color principal (`--principal`), oscuro (`--oscuro`), fondo suave (`--suave`), color de texto (`--texto`), tipografía (`font-family`), radios de borde y estilo general (`clasico`, `moderno` o `editorial`).
    - **Regla de autoría:** si es **su propia web**, puedes aprovechar su información real (nombre, servicios, zona, teléfono, estructura); si son **webs de referencia de terceros**, toma **solo** inspiración de diseño, tokens CSS y estructura, **nunca** textos ni nombres comerciales ajenos.
-2. **Construye la primera versión en el kit siguiendo `AGENTS.md`:**
+2. **Construye la primera versión en el kit siguiendo `AGENTS.md` (Sanity primero):**
+   - **Prohibido meter módulos, páginas o textos de negocio fijos en `.astro`:** toda pieza nueva de contenido debe poder editarse desde Sanity Studio (`studio/schemas/index.ts` → `web/src/lib/contenido.ts` → `.astro`). Para secciones nuevas usa `Secciones extra` (`seccion`) o `Páginas` (`pagina` `/[slug]`) de Sanity en lugar de programar páginas o componentes fijos.
    - **Tokens CSS y estilos:**
-     - Elige el estilo más cercano en `web/src/data/negocio.json` (`negocio.estilo`: `clasico`, `moderno` o `editorial`).
-     - Para aplicar la paleta exacta del alumno sin romper la compatibilidad, actualiza `--principal`, `--oscuro`, `--suave` y estilos base en `web/src/styles/global.css` (y en `web/src/lib/contenido.ts` / `studio/schemas/index.ts` si creas un tema nuevo como `marca`, manteniendo sincronía completa según `AGENTS.md`).
-   - **Contenido inicial (`web/src/data/negocio.json`):**
-     - Rellena portada (`titular`, `subtitulo`, `ctaTexto`), `negocio` (`nombre`, `descripcion`, `zona`, contacto si es real o ficticio claramente marcado), 3–4 `servicios`, `sobre` (si aplica) y 3–4 `preguntas`.
+     - Elige el estilo más cercano en `negocio.estilo` (`clasico`, `moderno` o `editorial`).
+     - Para aplicar la paleta exacta del alumno sin romper Sanity, actualiza `--principal`, `--oscuro`, `--suave` y estilos base en `web/src/styles/global.css` (y en `web/src/lib/contenido.ts` / `studio/schemas/index.ts` si creas un tema nuevo como `marca`, manteniendo sincronía completa según `AGENTS.md`).
+   - **Contenido inicial (`web/src/data/negocio.json` vs. Sanity):**
+     - Comprueba antes si `web/.env` o `studio/.env` ya tiene `SANITY_PROJECT_ID`:
+       - **Si aún NO tiene Sanity conectado:** rellena `web/src/data/negocio.json` (portada, `negocio`, 3–4 `servicios`, `sobre` y 3–4 `preguntas`) para ver la maqueta local y que luego `npm run configurar` la suba como semilla a Sanity.
+       - **Si YA tiene `SANITY_PROJECT_ID`:** `contenido.ts` **ignora `negocio.json`** y lee de Sanity. No edites `negocio.json` ni metas textos fijos en `.astro` para que se vean: usa el MCP de Sanity en borrador (`drafts.*`) tras pedir confirmación, o entrega los textos con su ruta en Sanity Studio.
      - **No inventes** reseñas reales (`resenas.mostrar = false` si no hay reseñas verificables), cifras ni certificaciones.
-     - Si el MCP de Sanity está activo y ya tiene `SANITY_PROJECT_ID`, ofrece guardar estos textos también como borradores (`drafts.*`) pidiendo confirmación previa.
 3. **Verificación y arranque visual:**
-   - Ejecuta `npm run build` (y `npm --prefix studio run build -- --yes` si tocaste `studio/schemas/index.ts`).
+   - Ejecuta **`npm run verificar-sanity`** y `npm run build` (y `npm --prefix studio run build -- --yes` + **`npm run publicar-panel`** si tocaste `studio/`).
    - Indica al alumno que arranque (o abra) `http://localhost:4321` con `npm run empezar` para ver su web construida en tiempo real.
    - Cierra recordando en una línea que, si más adelante quiere pulir oferta o textos, puede usar `redactar-landing`, `humanizar-textos` o `aterrizar-idea` sin prisa.

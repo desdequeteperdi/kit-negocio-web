@@ -11,6 +11,7 @@
     "mcp": "node scripts/mcp.mjs",
     "semilla": "node scripts/panel.mjs semilla",
     "publicar-panel": "node scripts/panel.mjs publicar",
+    "verificar-sanity": "node scripts/verificar-sanity.mjs",
     "dev": "npm --prefix web run dev",
     "build": "npm --prefix web run build"
   }

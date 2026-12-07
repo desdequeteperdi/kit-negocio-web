@@ -16,6 +16,18 @@ Tu contenido (textos, imágenes, entradas) vive en Sanity, no en el código: act
 
 ---
 
+## 2026-12-07 · Regla «Sanity primero», `verificar-sanity`, guía Codex/Windows y `FRASES-AGENTE.md` (`v2026.12.07`)
+
+- **Nuevo:**
+  - `npm run verificar-sanity` (`scripts/verificar-sanity.mjs`): comprueba que ninguna página o componente de Astro se salta `web/src/lib/contenido.ts` ni mete módulos/textos fijos sin respaldo en Sanity.
+  - `FRASES-AGENTE.md`: chuleta rápida con `11` frases listas para copiar y pegar (incluido actualizar desde `upstream`, rescatar código fijo en Astro, cerrar por hoy y retomar otro día).
+- **Cambiado:**
+  - `AGENTS.md`, `CLAUDE.md` y las skills `arrancar-proyecto` y `redactar-landing` actualizadas con la regla obligatoria **Sanity primero**, protocolo para actualizar forks desde `upstream`, protocolo de **segunda terminal (`+` en VS Code)** + **cuándo cerrar y reabrir `codex`** ante bloqueos de sandbox/antivirus en Windows, prohibición de escribir cachés fuera de la carpeta del proyecto, y cierre seguro por hoy.
+  - `scripts/mcp.mjs`: muestra primero los comandos reales de Codex CLI (`codex mcp add sanity --url https://mcp.sanity.io`, `codex mcp add netlify --url https://mcp.netlify.com/mcp`, `codex mcp list`).
+- **Si actualizas:** no requiere `npm run publicar-panel` ni `npm run instalar`; basta comprobar `npm run verificar-sanity`.
+
+---
+
 ## 2026-12-02 · Rutas actuales de Netlify y activación de Forms (`v2026.12.02`)
 
 - **Cambiado:** actualizadas `GUIA-ALTA.md`, `GUIA-MODULOS.md`, `web/.env.example` y comentarios de funciones a la interfaz actual de Netlify (**Add new project**, **Project configuration → Environment variables**, **Developer settings → Build hooks**, **Domain management** y activación inicial de **Forms → Enable form detection**).
