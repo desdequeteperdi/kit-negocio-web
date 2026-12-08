@@ -1,37 +1,70 @@
 ---
-// Sistema de comentarios embebido (Cusdis), controlado desde el panel:
-// - Ajuste general en «Blog: ajustes y comentarios» (comentarios + cusdisId)
+// Sistema nativo de comentarios en Sanity Studio (0 cookies de terceros):
+// - Ajuste general en «Blog: ajustes y comentarios» (comentarios)
 // - Ajuste individual en cada entrada (heredar | activados | desactivados)
+// - Moderación en «2. Blog → Comentarios por moderar» (aprobado = true para publicar)
 import { getContenido, comentariosVisibles, type Entrada } from '../lib/contenido';
 
 interface Props { entrada: Entrada }
 const { entrada: e } = Astro.props;
 const c = await getContenido();
 const mostrar = comentariosVisibles(c, e);
-const cusdisId = (c.blog.cusdisId ?? '').trim();
-const urlPagina = new URL(`/blog/${e.slug}`, Astro.site).href;
+const lista = (c.blog.comentariosLista ?? []).filter((m) => m.entradaId === e.id);
+const formatear = (f: string) => {
+  const d = new Date(f);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('es-ES', { year: 'numeric', month: 'short', day: 'numeric' });
+};
 ---
 {mostrar && (
   <section class="comentarios" id="comentarios" aria-labelledby="titulo-comentarios">
-    <h2 id="titulo-comentarios">Comentarios</h2>
-    {cusdisId ? (
-      <>
-        <p class="meta">Los comentarios se revisan antes de publicarse. Tu correo no se mostrará públicamente.</p>
-        <div
-          id="cusdis_thread"
-          data-host="https://cusdis.com"
-          data-app-id={cusdisId}
-          data-page-id={e.slug}
-          data-page-url={urlPagina}
-          data-page-title={e.titulo}
-        ></div>
-        <script is:inline defer src="https://cusdis.com/js/widget/lang/es.js"></script>
-        <script is:inline async defer src="https://cusdis.com/js/cusdis.es.js"></script>
-      </>
-    ) : (
-      <p class="aviso-comentarios">
-        Los comentarios están activados para esta entrada. Para recibirlos y moderarlos, añade tu <strong>ID de Cusdis</strong> en el panel (<em>Blog: ajustes y comentarios</em>).
-      </p>
+    <h2 id="titulo-comentarios">Comentarios ({lista.length})</h2>
+    <p class="meta">Los comentarios se guardan en nuestro panel y se revisan antes de publicarse. Tu email es opcional y nunca se muestra.</p>
+
+    <p id="estado-comentario" class="aviso-comentarios" hidden></p>
+
+    {lista.length > 0 && (
+      <ol class="lista-comentarios">
+        {lista.map((m) => (
+          <li>
+            <p class="meta"><strong>{m.autor}</strong>{m.fecha ? ` · ${formatear(m.fecha)}` : ''}</p>
+            <p>{m.texto}</p>
+          </li>
+        ))}
+      </ol>
     )}
+
+    <form class="form-comentario" method="POST" action="/.netlify/functions/comentar">
+      <input type="hidden" name="entradaId" value={e.id} />
+      <input type="hidden" name="slug" value={e.slug} />
+      <p class="campo-oculto" aria-hidden="true">
+        <label>No rellenar: <input type="text" name="campo-trampa" tabindex="-1" autocomplete="off" /></label>
+      </p>
+      <p>
+        <label for="com-autor">Nombre o alias</label>
+        <input id="com-autor" name="autor" type="text" required maxlength="80" autocomplete="name" />
+      </p>
+      <p>
+        <label for="com-email">Email (opcional, nunca se publica)</label>
+        <input id="com-email" name="email" type="email" maxlength="254" autocomplete="email" />
+      </p>
+      <p>
+        <label for="com-texto">Comentario</label>
+        <textarea id="com-texto" name="texto" rows="4" required minlength="3" maxlength="2000"></textarea>
+      </p>
+      <p class="meta">Al enviar tu comentario, tratamos estos datos en Sanity únicamente para moderarlo y mostrarlo en esta entrada (<a href="/privacidad">Política de privacidad</a>).</p>
+      <p><button class="boton" type="submit">Enviar comentario para revisión</button></p>
+    </form>
+
+    <script is:inline>
+      (() => {
+        const estado = new URLSearchParams(location.search).get('comentario');
+        const caja = document.getElementById('estado-comentario');
+        if (!caja || !estado) return;
+        caja.hidden = false;
+        caja.textContent = estado === 'pendiente'
+          ? 'Gracias. Tu comentario ha llegado y se mostrará en cuanto lo revisemos.'
+          : 'No pudimos guardar tu comentario. Revisa los campos e inténtalo de nuevo.';
+      })();
+    </script>
   </section>
 )}

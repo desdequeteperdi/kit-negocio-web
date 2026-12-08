@@ -20,7 +20,7 @@ El menú de la izquierda está organizado en **cuatro grupos** para que encuentr
    - **Páginas y landings de campaña:** subpáginas independientes (`/{direccion-web}`) para separar apartados (como *Quiénes somos*) o crear landings específicas para anuncios y redes, eligiendo si salen o no en el menú superior.
    - **Página /enlaces (Link in bio):** página móvil con tus botones clave, WhatsApp, últimos artículos del blog y redes para poner en tu biografía de Instagram, TikTok o LinkedIn.
 2. **2. Blog**
-   - **Blog: ajustes y comentarios:** activar el blog, título, introducción y activar o desactivar los **comentarios** (con tu ID de Cusdis).
+   - **Blog: ajustes y comentarios:** activar el blog, título, introducción y activar o desactivar los **comentarios** (guardados y moderados directamente en Sanity).
    - **Entradas del blog:** artículos organizados en tres pestañas (*1. Artículo*, *2. Categoría, etiquetas y fotos* y *3. Google e IA*).
 3. **3. Catálogo y tienda**
    - **Catálogo: ajustes**, **Categorías del catálogo** y **Productos**.
@@ -96,16 +96,16 @@ Cada entrada está dividida en tres pestañas para trabajar con orden:
 
 La web añade sola los datos estructurados (artículo, migas de pan con categoría y preguntas frecuentes), los botones ligeros para compartir cada entrada (WhatsApp, LinkedIn, X y copiar enlace, sin cookies), el feed `/rss.xml` (para lectores como Feedly o automatizar envíos en Brevo) y actualiza `/llms.txt`: no tienes que hacer nada más.
 
-## Comentarios en el blog (con Cusdis)
+## Comentarios en el blog (directamente en Sanity, sin cookies de terceros)
 
 Puedes activar o desactivar los comentarios tanto en todo el blog (**2. Blog → Blog: ajustes y comentarios**) como en una entrada concreta (pestaña **2. Categoría, etiquetas y fotos → Comentarios en esta entrada**).
 
-Para recibir y moderar comentarios reales sin necesidad de programar:
+Para recibir y moderar comentarios en tu propio panel sin contratar ningún servicio externo:
 
-1. Crea una cuenta gratuita en <https://cusdis.com> y añade tu web.
-2. En el panel de Cusdis pulsa **Embed code** y copia solo el valor de `data-app-id` (un código con letras, números y guiones).
-3. Pégalo en **Blog: ajustes y comentarios → ID de Cusdis**, activa **Activar comentarios en las entradas** y pulsa **Publish**.
-4. Cuando alguien deje un comentario, quedará pendiente de moderación en Cusdis hasta que lo apruebes.
+1. En **Sanity** (**Manage → API → Tokens**), crea un token con permiso **Editor** y cópialo.
+2. En **Netlify** (*Project configuration → Environment variables*), añade **`SANITY_WRITE_TOKEN`** con ese token *(márcalo como secreto; nunca lo subas a GitHub)* junto a tu `SANITY_PROJECT_ID` y relanza un despliegue.
+3. Activa **Activar comentarios en las entradas** en **Blog: ajustes y comentarios** y pulsa **Publish**.
+4. Cuando alguien envíe un comentario desde la web, entrará en **2. Blog → Comentarios por moderar** con **Publicar este comentario** desactivado; cuando lo revises, activa el interruptor, pulsa **Publish** y recompila la web para que salga publicado.
 
 ## Catálogo de productos
 

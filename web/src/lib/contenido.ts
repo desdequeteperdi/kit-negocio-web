@@ -10,9 +10,11 @@ export { optimizada };
 
 export type FotoGaleria = { url: string; alt: string; pie: string };
 
+export type ComentarioItem = { entradaId: string; autor: string; texto: string; fecha: string };
+
 // El texto de cada entrada se guarda ya convertido a HTML (cuerpoHtml)
 export type Entrada = {
-  slug: string; titulo: string; fecha: string; categoria: string; resumen: string; respuestaDirecta: string;
+  id: string; slug: string; titulo: string; fecha: string; categoria: string; resumen: string; respuestaDirecta: string;
   imagen: string; alt: string; galeria: FotoGaleria[];
   autor: string; autorRol: string; actualizada: string; etiquetas: string[]; faqs: { pregunta: string; respuesta: string }[];
   comentarios: 'heredar' | 'activados' | 'desactivados';
@@ -47,7 +49,7 @@ export type ResenasConfig = {
   perfiles: PerfilResenas[]; lista: ResenaItem[];
 };
 export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'enlaces' | 'resenas'> & {
-  blog: Omit<typeof datos.blog, 'entradas'> & { entradas: Entrada[] };
+  blog: Omit<typeof datos.blog, 'entradas'> & { entradas: Entrada[]; comentariosLista: ComentarioItem[] };
   catalogo: { mostrar: boolean; titulo: string; introduccion: string; textoBoton: string; tienda: boolean; textoBotonPago: string; categorias: Categoria[]; productos: Producto[] };
   secciones: Seccion[];
   paginas: Pagina[];
@@ -94,9 +96,12 @@ const consulta = `{
     precio, precioTexto, enlacePago, disponible, destacado, orden, "creado": _createdAt,
     descripcion[]{..., _type == "bloqueImagen" => {"url": imagen.asset->url}, _type == "bloqueGaleria" => {..., imagenes[]{..., "url": asset->url}}}
   },
-  "blogAjustes": *[_id == "blogAjustes"][0]{mostrar, titulo, introduccion, comentarios, cusdisId},
+  "blogAjustes": *[_id == "blogAjustes"][0]{mostrar, titulo, introduccion, comentarios},
+  "comentariosLista": *[_type == "comentario" && aprobado == true && defined(entrada._ref)] | order(fecha asc){
+    "entradaId": entrada._ref, autor, texto, fecha
+  },
   "entradas": *[_type == "entrada" && defined(slug.current)] | order(fecha desc){
-    "slug": slug.current, titulo, fecha, categoria, resumen, respuestaDirecta, "imagen": imagen.asset->url, "alt": imagen.alt,
+    _id, "slug": slug.current, titulo, fecha, categoria, resumen, respuestaDirecta, "imagen": imagen.asset->url, "alt": imagen.alt,
     galeria[]{alt, pie, "url": asset->url},
     autor, autorRol, actualizada, etiquetas, faqs[]{pregunta, respuesta}, comentarios, seoTitulo, seoDescripcion, noindex,
     cuerpo[]{..., _type == "bloqueImagen" => {"url": imagen.asset->url}, _type == "bloqueGaleria" => {..., imagenes[]{..., "url": asset->url}}}
@@ -122,6 +127,7 @@ const consulta = `{
 function normalizar(e: any, cuerpoHtml: string): Entrada {
   const modoComentarios = e.comentarios === 'activados' || e.comentarios === 'desactivados' ? e.comentarios : 'heredar';
   return {
+    id: e._id ?? e.slug,
     slug: e.slug, titulo: e.titulo, fecha: e.fecha,
     categoria: e.categoria ?? '', resumen: e.resumen ?? '', respuestaDirecta: e.respuestaDirecta ?? '',
     imagen: optimizada(e.imagen, 'w=800&auto=format'), alt: e.alt ?? '',
@@ -265,6 +271,7 @@ async function desdeSanity(): Promise<Contenido> {
       ...datos.blog,
       ...r.blogAjustes,
       entradas: r.entradas.map(({ cuerpo, ...e }: any) => normalizar(e, aHtml(cuerpo))),
+      comentariosLista: (r.comentariosLista ?? []).filter((m: any) => m?.entradaId && m?.autor && m?.texto),
     },
     secciones: (r.secciones ?? []).map((x: any) => ({ orden: x.orden ?? 1, lugar: x.lugar ?? 'antes-contacto', titulo: x.titulo ?? '', html: aHtml(x.contenido) })),
     paginas: (r.paginas ?? []).map(({ cuerpo, ...p }: any) => normalizarPagina(p, aHtml(cuerpo))),
@@ -277,7 +284,7 @@ function desdeArchivo(): Contenido {
   return {
     ...datos,
     resenas: normalizarResenas(datos.resenas),
-    blog: { ...datos.blog, entradas: datos.blog.entradas.map(({ cuerpo, ...e }) => normalizar(e, parrafosAHtml(cuerpo))) },
+    blog: { ...datos.blog, entradas: datos.blog.entradas.map(({ cuerpo, ...e }) => normalizar(e, parrafosAHtml(cuerpo))), comentariosLista: [] },
     catalogo: { ...datos.catalogo, productos: datos.catalogo.productos.map(({ descripcion, ...p }) => normalizarProducto(p, parrafosAHtml(descripcion))) },
     secciones: [],
     paginas: (datos.paginas ?? []).map(({ cuerpo, ...p }) => normalizarPagina(p, parrafosAHtml(cuerpo))),

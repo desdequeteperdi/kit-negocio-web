@@ -27,7 +27,7 @@ const { imagenCompartir, ...buscadores } = d.buscadores;
 unico('buscadores', buscadores);
 unico('legal', d.legal);
 unico('catalogoAjustes', { mostrar: d.catalogo.mostrar, titulo: d.catalogo.titulo, introduccion: d.catalogo.introduccion, textoBoton: d.catalogo.textoBoton, tienda: d.catalogo.tienda, textoBotonPago: d.catalogo.textoBotonPago });
-unico('blogAjustes', { mostrar: d.blog.mostrar, titulo: d.blog.titulo, introduccion: d.blog.introduccion, comentarios: d.blog.comentarios, cusdisId: d.blog.cusdisId });
+unico('blogAjustes', { mostrar: d.blog.mostrar, titulo: d.blog.titulo, introduccion: d.blog.introduccion, comentarios: d.blog.comentarios });
 if (d.enlaces) {
   const { imagen, alt, botones = [], ...restoEnlaces } = d.enlaces;
   unico('enlaces', {

@@ -52,7 +52,7 @@ Pregunta o detecta si está activo el **MCP de Sanity** (configurable opcionalme
   - `mostrar`, `titulo`, `bio` (1–2 frases), `imagen` + `alt`, `botones` (`etiqueta`, `url` empezando por `/` o `https://`, `destacado`), `mostrarWhatsapp`, `mostrarUltimasEntradas`, `mostrarRedes`, `noindex`.
 
 ### 2. `2. Blog` *(si aplica al proyecto)*
-- **Blog: ajustes y comentarios** *(singleton `blogAjustes`)*: `mostrar`, `titulo`, `introduccion`, `comentarios`, `cusdisId`.
+- **Blog: ajustes y comentarios** *(singleton `blogAjustes`)*: `mostrar`, `titulo`, `introduccion`, `comentarios`.
 - **Entradas del blog** *(colección `entrada`, rutas `/blog/[slug]`, `/blog/categoria/...`, `/blog/etiqueta/...`, `/rss.xml`)*:
   - Pestaña **1. Artículo**: `titulo`, `slug`, `fecha`, `resumen` (1–2 frases), **`respuestaDirecta`** (40–60 palabras, máx. 320 caracteres, destacada al inicio para lectura rápida e IA), `imagen` + `alt`, `cuerpo` y `faqs`.
   - Pestaña **2. Categoría, etiquetas y fotos**: `categoria`, `etiquetas`, `galeria` (cada foto con `alt`), `autor`, `autorRol` (cargo o especialidad), `actualizada`, `comentarios`.

@@ -387,13 +387,32 @@ const blogAjustes = defineType({
     texto('titulo', 'Título'),
     parrafo('introduccion', 'Introducción'),
     interruptor('comentarios', 'Activar comentarios en las entradas', false, {
-      description: 'Activa o desactiva la caja de comentarios por defecto en todas las entradas. También puedes cambiarlo entrada por entrada.',
-    }),
-    texto('cusdisId', 'ID de Cusdis (para recibir y moderar comentarios)', {
-      description: 'Opcional. Crea una cuenta gratuita en cusdis.com, registra tu web y pega aquí el código App ID (data-app-id). Los comentarios quedan pendientes hasta que los apruebes.',
+      description: 'Los comentarios enviados desde la web llegan a «2. Blog → Comentarios» sin publicar hasta que marques «Publicar este comentario». También puedes activarlo o desactivarlo entrada por entrada.',
     }),
   ],
   preview: { prepare: () => ({ title: 'Blog: ajustes y comentarios' }) },
+});
+
+const comentario = defineType({
+  name: 'comentario', title: 'Comentario del blog', type: 'document',
+  fields: [
+    defineField({ name: 'entrada', title: 'Entrada del blog', type: 'reference', to: [{ type: 'entrada' }], validation: (r) => r.required() }),
+    texto('autor', 'Nombre o alias', { validation: (r) => r.required().max(80) }),
+    texto('email', 'Email (opcional, nunca se muestra en la web)'),
+    parrafo('texto', 'Comentario', { validation: (r) => r.required().min(3).max(2000) }),
+    interruptor('aprobado', 'Publicar este comentario en la web', false, {
+      description: 'Mientras esté apagado, el comentario queda guardado en el panel pero no sale en la web pública.',
+    }),
+    defineField({ name: 'fecha', title: 'Fecha', type: 'datetime', initialValue: () => new Date().toISOString() }),
+  ],
+  orderings: [{ title: 'Más recientes primero', name: 'fechaDesc', by: [{ field: 'fecha', direction: 'desc' }] }],
+  preview: {
+    select: { title: 'autor', aprobado: 'aprobado', entrada: 'entrada.titulo' },
+    prepare: ({ title, aprobado, entrada }) => ({
+      title: title || 'Sin nombre',
+      subtitle: `${aprobado ? 'Publicado' : 'Pendiente de moderación'} · ${entrada || 'Sin entrada'}`,
+    }),
+  },
 });
 
 const servicio = defineType({
@@ -730,4 +749,4 @@ const enlaces = defineType({
   preview: { prepare: () => ({ title: 'Página /enlaces (Link in bio)' }) },
 });
 
-export const schemaTypes = [negocio, portada, sobre, resenas, contacto, buscadores, legal, blogAjustes, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, bloqueImagen, bloqueGaleria, bloqueHtml];
+export const schemaTypes = [negocio, portada, sobre, resenas, contacto, buscadores, legal, blogAjustes, comentario, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, bloqueImagen, bloqueGaleria, bloqueHtml];
