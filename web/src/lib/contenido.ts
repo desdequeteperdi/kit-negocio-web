@@ -91,6 +91,7 @@ const consulta = `{
   "consultaWhatsapp": *[_id == "consultaWhatsapp"][0]{mostrar, titulo, texto, textoBoton, consentimiento},
   "reservas": *[_id == "reservas"][0]{mostrar, titulo, texto, textoBoton, consentimiento, duraciones, precioPorHora, horaInicio, horaFin, dias, antelacionHoras, diasMaximos},
   "buscadores": *[_id == "buscadores"][0]{titulo, descripcion, publicarLlmsTxt, publicarSitemap, searchConsole, ga4, gtm, metaPixel, "imagenCompartir": imagenCompartir.asset->url},
+  "cookies": *[_id == "cookies"][0]{mostrar, texto, textoAceptar, textoRechazar, textoEnlace},
   "legal": *[_id == "legal"][0]{titular, nif, domicilio, plazoConservacion, tipoVenta, plazoEntrega, devoluciones},
   "catalogoAjustes": *[_id == "catalogoAjustes"][0]{mostrar, titulo, introduccion, textoBoton, tienda, textoBotonPago},
   "categorias": *[_type == "categoria" && defined(slug.current)] | order(orden asc){
@@ -275,6 +276,7 @@ async function desdeSanity(): Promise<Contenido> {
     consultaWhatsapp: { ...datos.consultaWhatsapp, ...r.consultaWhatsapp },
     reservas: { ...datos.reservas, ...Object.fromEntries(Object.entries(r.reservas ?? {}).filter(([, v]) => v !== null)) },
     buscadores: { ...datos.buscadores, ...r.buscadores, imagenCompartir: optimizada(r.buscadores?.imagenCompartir, 'w=1200&h=630&fit=crop&fm=jpg&q=80') },
+    cookies: { ...datos.cookies, ...Object.fromEntries(Object.entries(r.cookies ?? {}).filter(([, v]) => v !== null && v !== '')) },
     legal: { ...datos.legal, ...r.legal },
     catalogo: {
       ...datos.catalogo,

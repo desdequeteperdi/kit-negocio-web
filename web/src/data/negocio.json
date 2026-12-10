@@ -154,6 +154,13 @@
     "metaPixel": "",
     "imagenCompartir": ""
   },
+  "cookies": {
+    "mostrar": false,
+    "texto": "Usamos cookies de analítica para medir las visitas y mejorar la web. Solo se activan si las aceptas.",
+    "textoAceptar": "Aceptar",
+    "textoRechazar": "Rechazar",
+    "textoEnlace": "Política de privacidad"
+  },
   "legal": {
     "titular": "Nombre o razón social (ejemplo)",
     "nif": "00000000X (ejemplo)",

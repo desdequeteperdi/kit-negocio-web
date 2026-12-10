@@ -66,10 +66,12 @@ footer a { color: #fff; }
 .bloque-boton { margin: 1.5rem 0; }
 video, iframe, svg { max-width: 100%; }
 .check input { flex: none; margin-top: .35rem; }
-.cookies { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #fff; border-top: 3px solid var(--principal); padding: 1rem 1.25rem; box-shadow: 0 -4px 16px rgba(0,0,0,.15); }
+.cookies { position: fixed; left: 1rem; bottom: 1rem; z-index: 20; max-width: 23rem; background: #fff; border: 1px solid #d4d4d8; border-top: 3px solid var(--principal); border-radius: .65rem; padding: .85rem 1rem; box-shadow: 0 8px 24px rgba(0,0,0,.12); font-size: .88rem; line-height: 1.45; }
 .cookies[hidden] { display: none; }
-.cookies p { margin: 0 0 .75rem; max-width: 52rem; }
-.cookies .acciones { margin-top: 0; }
+.cookies p { margin: 0 0 .65rem; }
+.cookies .acciones { margin-top: 0; gap: .5rem; }
+.cookies .boton { padding: .42rem .85rem; font-size: .84rem; }
+@media (max-width: 600px) { .cookies { right: 1rem; max-width: none; } }
 
 .faqs-entrada { margin-top: 2.5rem; }
 .etiquetas { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 2rem; }

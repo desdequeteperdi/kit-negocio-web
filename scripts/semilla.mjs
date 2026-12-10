@@ -11,6 +11,13 @@ unico('negocio', d.negocio);
 const { imagen, ...portada } = d.portada; // la imagen de ejemplo es un SVG local: se sube desde el panel
 unico('portada', portada);
 unico('sobre', d.sobre);
+if (d.casosExito) {
+  const { lista = [], ...restoCasos } = d.casosExito;
+  unico('casosExito', {
+    ...restoCasos,
+    lista: lista.map(({ imagen, alt, ...c }) => ({ _type: 'casoItem', _key: randomUUID().slice(0, 12), ...c })),
+  });
+}
 if (d.resenas) {
   const { perfiles = [], lista = [], ...restoResenas } = d.resenas;
   unico('resenas', {
@@ -25,6 +32,7 @@ unico('consultaWhatsapp', d.consultaWhatsapp);
 unico('reservas', d.reservas);
 const { imagenCompartir, ...buscadores } = d.buscadores;
 unico('buscadores', buscadores);
+if (d.cookies) unico('cookies', d.cookies);
 unico('legal', d.legal);
 unico('catalogoAjustes', { mostrar: d.catalogo.mostrar, titulo: d.catalogo.titulo, introduccion: d.catalogo.introduccion, textoBoton: d.catalogo.textoBoton, tienda: d.catalogo.tienda, textoBotonPago: d.catalogo.textoBotonPago });
 unico('blogAjustes', { mostrar: d.blog.mostrar, titulo: d.blog.titulo, introduccion: d.blog.introduccion, comentarios: d.blog.comentarios });

@@ -23,6 +23,7 @@ Tu contenido (textos, imágenes, entradas) vive en Sanity, no en el código: act
   - **Redirecciones 301 / 302 en Sanity** (`4. Contacto, buscadores y legal → Redirecciones 301`): al compilar, `web/scripts/redirecciones.mjs` genera `dist/_redirects` para Netlify automáticamente.
   - **Tabla comparativa HTML (`bloqueTabla`)** en el editor de texto enriquecido (entradas, páginas, secciones y catálogo) para comparativas reales en `<table>`.
   - **Autoría E-E-A-T ampliada en entradas del blog:** nuevos campos opcionales **Enlace al perfil del autor/a (`autorUrl`)** y **Foto del autor/a (`autorImagen`)**, visibles en la cabecera del artículo y en `BlogPosting` JSON-LD.
+  - **Banner de cookies configurable (`4. Contacto, buscadores y legal → Banner de cookies`):** módulo para activar y editar los textos del aviso compacto de cookies desde Sanity (además de activarse automáticamente si hay GA4, GTM o píxel de Meta).
 - **Mejorado:**
   - `web/src/modulos/sitemap.mjs`: consulta `_updatedAt` de Sanity para que `<lastmod>` en `/sitemap-0.xml` refleje la última edición real de cada ruta.
 - **Si actualizas:** ejecuta **`npm run publicar-panel`** para que aparezcan los nuevos campos y *Redirecciones 301* en Sanity Studio.

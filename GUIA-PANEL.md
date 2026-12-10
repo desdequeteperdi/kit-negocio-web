@@ -25,7 +25,7 @@ El menú de la izquierda está organizado en **cuatro grupos** para que encuentr
 3. **3. Catálogo y tienda**
    - **Catálogo: ajustes**, **Categorías del catálogo** y **Productos**.
 4. **4. Contacto, buscadores y legal**
-   - **Contacto**, **Preguntas frecuentes de la portada**, **Newsletter**, **Consulta por WhatsApp** *(opcional)*, **Reservas con Google Calendar** *(opcional)*, **Google, IA y buscadores** (título, descripción, imagen al compartir, resumen `/llms.txt` para asistentes de IA, Search Console, Analytics y píxel), **Redirecciones 301** (para redirigir URLs antiguas sin perder tráfico) y **Datos legales**.
+   - **Contacto**, **Preguntas frecuentes de la portada**, **Newsletter**, **Consulta por WhatsApp** *(opcional)*, **Reservas con Google Calendar** *(opcional)*, **Google, IA y buscadores** (título, descripción, imagen al compartir, resumen `/llms.txt` para asistentes de IA, Search Console, Analytics y píxel), **Banner de cookies** (activar y personalizar el aviso compacto de consentimiento), **Redirecciones 301** (para redirigir URLs antiguas sin perder tráfico) y **Datos legales**.
 
 ## Cambiar un texto
 
@@ -192,6 +192,7 @@ En **Google, IA y buscadores** puedes activar el **mapa del sitio (`/sitemap-ind
 
 - **Publicar mapa del sitio para buscadores (`/sitemap-index.xml`):** activado por defecto. Se genera en `web/src/modulos/sitemap.mjs` al compilar (`npm run build` o en Netlify —no en `npm run dev`—) con todas las páginas públicas, su `lastmod` real desde `_updatedAt` de Sanity, `changefreq` y `priority`, excluyendo páginas ocultas (`noindex`) y páginas de utilidad (`/gracias`, `/404`, `/condiciones`). Para verlo en local, ejecuta `npm run build` y luego `npm run preview` y abre `/sitemap-index.xml` y `/sitemap-0.xml`.
 - **Redirecciones 301 (`4. Contacto, buscadores y legal → Redirecciones 301`):** si cambias el `slug` de una entrada o página ya publicada, crea aquí una regla (`/ruta-antigua` → `/ruta-nueva`, `301` o `302`). Al compilar en Netlify, `web/scripts/redirecciones.mjs` genera automáticamente `dist/_redirects`.
+- **Banner de cookies (`4. Contacto, buscadores y legal → Banner de cookies`):** permite activar manualmente el aviso compacto de cookies y editar su mensaje y botones. Si tienes GA4, GTM o píxel de Meta rellenos, el banner se muestra automáticamente aunque este interruptor esté apagado.
 - **Publicar resumen para asistentes de IA (`/llms.txt`):** activado por defecto. Genera `/llms.txt` con los datos del negocio, servicios, FAQs y artículos.
 
 - **Código de Google Search Console:** el valor de `content` de la etiqueta meta de verificación.

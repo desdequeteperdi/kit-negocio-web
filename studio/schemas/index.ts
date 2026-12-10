@@ -1,6 +1,6 @@
 import { defineField, defineType } from 'sanity';
 
-export const singletons = ['negocio', 'portada', 'sobre', 'resenas', 'contacto', 'buscadores', 'legal', 'blogAjustes', 'newsletter', 'consultaWhatsapp', 'reservas', 'catalogoAjustes', 'enlaces'];
+export const singletons = ['negocio', 'portada', 'sobre', 'resenas', 'contacto', 'buscadores', 'cookies', 'legal', 'blogAjustes', 'newsletter', 'consultaWhatsapp', 'reservas', 'catalogoAjustes', 'enlaces'];
 
 const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', '404']);
 
@@ -495,6 +495,22 @@ const reservas = defineType({
   preview: { prepare: () => ({ title: 'Reservas con Google Calendar' }) },
 });
 
+const cookies = defineType({
+  name: 'cookies', title: 'Banner de cookies', type: 'document',
+  fields: [
+    interruptor('mostrar', 'Activar banner de cookies', false, {
+      description: 'Muestra el banner compacto de consentimiento. Si tienes GA4, GTM o píxel de Meta rellenos, se muestra automáticamente por ley aunque esté apagado.',
+    }),
+    parrafo('texto', 'Mensaje del banner', {
+      description: 'Explica de forma breve qué cookies usas. Al final se añade el enlace a /privacidad.',
+    }),
+    texto('textoAceptar', 'Texto del botón aceptar'),
+    texto('textoRechazar', 'Texto del botón rechazar'),
+    texto('textoEnlace', 'Texto del enlace a privacidad'),
+  ],
+  preview: { prepare: () => ({ title: 'Banner de cookies' }) },
+});
+
 const buscadores = defineType({
   name: 'buscadores', title: 'Google, IA y buscadores', type: 'document',
   fields: [
@@ -980,4 +996,4 @@ const redireccion = defineType({
   },
 });
 
-export const schemaTypes = [negocio, portada, sobre, resenas, contacto, buscadores, legal, blogAjustes, comentario, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, redireccion, bloqueImagen, bloqueGaleria, bloqueRecuadro, bloqueBoton, bloqueTabla, bloqueHtml];
+export const schemaTypes = [negocio, portada, sobre, resenas, contacto, buscadores, cookies, legal, blogAjustes, comentario, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, redireccion, bloqueImagen, bloqueGaleria, bloqueRecuadro, bloqueBoton, bloqueTabla, bloqueHtml];

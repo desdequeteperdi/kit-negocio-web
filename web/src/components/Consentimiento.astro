@@ -1,14 +1,30 @@
 ---
-// Aviso de cookies. Solo se pinta si hay Google Analytics, Google Tag Manager o píxel de Meta configurados.
+// Aviso de cookies compacto. Se muestra si está activado en Sanity o si hay GA4, GTM o píxel de Meta.
 // Hasta que la persona pulsa «Aceptar» no se carga ningún script de seguimiento.
-interface Props { ga4: string; gtm: string; pixel: string }
-const { ga4, gtm, pixel } = Astro.props;
+interface Props {
+  ga4: string;
+  gtm: string;
+  pixel: string;
+  texto?: string;
+  textoAceptar?: string;
+  textoRechazar?: string;
+  textoEnlace?: string;
+}
+const {
+  ga4,
+  gtm,
+  pixel,
+  texto = 'Usamos cookies de analítica para medir las visitas y mejorar la web. Solo se activan si las aceptas.',
+  textoAceptar = 'Aceptar',
+  textoRechazar = 'Rechazar',
+  textoEnlace = 'Política de privacidad',
+} = Astro.props;
 ---
 <div id="cookies" class="cookies" role="dialog" aria-label="Cookies" hidden>
-  <p>Usamos cookies de analítica y publicidad para medir las visitas y mejorar nuestros anuncios. Solo se activan si las aceptas. Más información en la <a href="/privacidad">política de privacidad</a>.</p>
+  <p>{texto} <a href="/privacidad">{textoEnlace}</a>.</p>
   <div class="acciones">
-    <button type="button" class="boton" data-cookies="si">Aceptar</button>
-    <button type="button" class="boton" data-cookies="no">Rechazar</button>
+    <button type="button" class="boton" data-cookies="si">{textoAceptar}</button>
+    <button type="button" class="boton secundario" data-cookies="no">{textoRechazar}</button>
   </div>
 </div>
 <script is:inline define:vars={{ ga4, gtm, pixel }}>

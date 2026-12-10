@@ -84,6 +84,16 @@ const pixel = valido(c.buscadores.metaPixel, /^\d{8,20}$/);
         }
       </script>
     )}
-    {(ga4 || gtm || pixel) && <Consentimiento ga4={ga4} gtm={gtm} pixel={pixel} />}
+    {(c.cookies.mostrar || ga4 || gtm || pixel) && (
+      <Consentimiento
+        ga4={ga4}
+        gtm={gtm}
+        pixel={pixel}
+        texto={c.cookies.texto}
+        textoAceptar={c.cookies.textoAceptar}
+        textoRechazar={c.cookies.textoRechazar}
+        textoEnlace={c.cookies.textoEnlace}
+      />
+    )}
   </body>
 </html>
