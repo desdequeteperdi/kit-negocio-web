@@ -83,7 +83,7 @@ Cada entrada está dividida en tres pestañas para trabajar con orden:
   - **Título, Dirección web y Fecha** (por defecto se rellena sola con la fecha de hoy).
   - **Resumen:** una o dos frases para el listado del blog y descripción por defecto.
   - **En resumen / Respuesta directa (opcional):** responde en 40–60 palabras a la duda principal del artículo. Aparece destacada al principio de la entrada y ayuda a que los buscadores y asistentes de IA citen tu contenido.
-  - **Imagen principal, Texto del artículo y Preguntas frecuentes de esta entrada:** escribe solo preguntas con respuestas cortas y directas que de verdad se respondan en la entrada.
+  - **Imagen principal, Texto del artículo y Preguntas frecuentes de esta entrada:** escribe solo preguntas con respuestas cortas y directas que de verdad se respondan en la entrada. En el editor de texto largo (tanto en entradas como en páginas y secciones extra) tienes **Párrafo normal**, encabezados **H2–H5**, **Cita destacada**, alineación (centrado/derecha), estilos en línea (**Resaltado**, **Letra editorial Serif**, **Letra pequeña / Nota**, **Código**) y bloques listos con **+** (**Imagen**, **Galería**, **Recuadro destacado**, **Botón de llamada a la acción** y **Código HTML**).
 - **2. Categoría, etiquetas y fotos:**
   - **Categoría:** clasificación principal del artículo (por ejemplo, *Terrazas* o *Mantenimiento*). Cada categoría genera sola su página en `/blog/categoria/…`.
   - **Etiquetas:** palabras clave transversales. Cada etiqueta tiene su propia página en `/blog/etiqueta/…`.
@@ -185,7 +185,10 @@ En **Google y buscadores** puedes subir una **Imagen al compartir la web**: es l
 
 ## Google Analytics, Google Tag Manager, píxel de Meta y Search Console
 
-En **Google, IA y buscadores** hay cuatro campos opcionales. Pega solo el código, no el script completo:
+En **Google, IA y buscadores** puedes activar el **mapa del sitio (`/sitemap-index.xml`)** y el **resumen para asistentes de IA (`/llms.txt`)**, y tienes cuatro campos opcionales de verificación y analítica. Pega solo el código, no el script completo:
+
+- **Publicar mapa del sitio para buscadores (`/sitemap-index.xml`):** activado por defecto. Se genera en `web/src/modulos/sitemap.mjs` al compilar (`npm run build` o en Netlify —no en `npm run dev`—) con todas las páginas públicas, su `lastmod`, `changefreq` y `priority`, excluyendo páginas ocultas (`noindex`) y páginas de utilidad (`/gracias`, `/404`, `/condiciones`). Para verlo en local, ejecuta `npm run build` y luego `npm run preview` y abre `/sitemap-index.xml` y `/sitemap-0.xml`.
+- **Publicar resumen para asistentes de IA (`/llms.txt`):** activado por defecto. Genera `/llms.txt` con los datos del negocio, servicios, FAQs y artículos.
 
 - **Código de Google Search Console:** el valor de `content` de la etiqueta meta de verificación.
 - **ID de Google Analytics 4:** empieza por `G-`.

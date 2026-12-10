@@ -15,6 +15,16 @@ export function aHtml(bloques: any[] | null | undefined): string {
   return toHTML(bloques, {
     onMissingComponent: false,
     components: {
+      block: {
+        'normal-centro': ({ children }: any) => `<p class="texto-centrado">${children}</p>`,
+        'normal-derecha': ({ children }: any) => `<p class="texto-derecha">${children}</p>`,
+        'h2-centro': ({ children }: any) => `<h2 class="texto-centrado">${children}</h2>`,
+      },
+      marks: {
+        resaltado: ({ children }: any) => `<mark class="texto-resaltado">${children}</mark>`,
+        serif: ({ children }: any) => `<span class="texto-serif">${children}</span>`,
+        pequeno: ({ children }: any) => `<small class="texto-pequeno">${children}</small>`,
+      },
       types: {
         bloqueImagen: ({ value }: any) => {
           const url = optimizada(value.url, 'w=1000&auto=format');
@@ -34,6 +44,22 @@ export function aHtml(bloques: any[] | null | undefined): string {
           if (!imgs.length) return '';
           const clase = value.disposicion === 'carrusel' ? 'galeria carrusel' : 'galeria galeria-cuadricula';
           return `<div class="${clase}">${imgs.join('')}</div>`;
+        },
+        bloqueRecuadro: ({ value }: any) => {
+          const tipos = new Set(['nota', 'consejo', 'aviso']);
+          const tipo = tipos.has(value.tipo) ? value.tipo : 'nota';
+          const titulo = value.titulo ? `<p class="recuadro-titulo">${escapa(value.titulo)}</p>` : '';
+          const texto = value.texto ? `<p>${escapa(value.texto).replace(/\n/g, '<br>')}</p>` : '';
+          return `<aside class="recuadro recuadro-${tipo}">${titulo}${texto}</aside>`;
+        },
+        bloqueBoton: ({ value }: any) => {
+          const url = String(value.url ?? '').trim();
+          const etiqueta = String(value.etiqueta ?? '').trim();
+          if (!url || !etiqueta || !/^(https?:\/\/|\/|#|mailto:|tel:)/.test(url)) return '';
+          const claseBtn = value.estilo === 'secundario' ? 'boton secundario' : 'boton';
+          const claseWrap = value.alineacion === 'centro' ? 'bloque-boton texto-centrado' : 'bloque-boton';
+          const externo = /^https?:\/\//.test(url) ? ' target="_blank" rel="noopener noreferrer"' : '';
+          return `<p class="${claseWrap}"><a class="${claseBtn}" href="${escapa(url)}"${externo}>${escapa(etiqueta)}</a></p>`;
         },
         // Código HTML pegado por quien edita la web: se publica tal cual
         bloqueHtml: ({ value }: any) => value.codigo ?? '',

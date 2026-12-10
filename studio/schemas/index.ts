@@ -78,8 +78,107 @@ const bloqueHtml = defineType({
   preview: { select: { codigo: 'codigo' }, prepare: ({ codigo }) => ({ title: 'Código HTML', subtitle: (codigo ?? '').slice(0, 60) }) },
 });
 
+const bloqueRecuadro = defineType({
+  name: 'bloqueRecuadro', title: 'Recuadro destacado', type: 'object',
+  fields: [
+    defineField({
+      name: 'tipo', title: 'Estilo del recuadro', type: 'string', initialValue: 'nota',
+      options: {
+        list: [
+          { title: 'Nota informativa', value: 'nota' },
+          { title: 'Consejo práctico', value: 'consejo' },
+          { title: 'Aviso importante', value: 'aviso' },
+        ],
+        layout: 'radio',
+      },
+    }),
+    texto('titulo', 'Título breve (opcional)'),
+    parrafo('texto', 'Texto del recuadro', { validation: (r) => r.required() }),
+  ],
+  preview: {
+    select: { title: 'titulo', subtitle: 'texto', tipo: 'tipo' },
+    prepare: ({ title, subtitle, tipo }) => ({
+      title: title || `Recuadro (${tipo ?? 'nota'})`,
+      subtitle: (subtitle ?? '').slice(0, 60),
+    }),
+  },
+});
+
+const bloqueBoton = defineType({
+  name: 'bloqueBoton', title: 'Botón de llamada a la acción', type: 'object',
+  fields: [
+    texto('etiqueta', 'Texto del botón', { validation: (r) => r.required() }),
+    texto('url', 'Enlace de destino', {
+      description: 'Puede ser interno (/contacto, #contacto) o externo (https://..., mailto:..., tel:...).',
+      validation: (r) => r.required().custom((v) => (!v || /^(https?:\/\/|\/|#|mailto:|tel:)/.test(v) ? true : 'Empieza por /, #, https://, mailto: o tel:')),
+    }),
+    defineField({
+      name: 'estilo', title: 'Aspecto', type: 'string', initialValue: 'principal',
+      options: {
+        list: [
+          { title: 'Botón principal (relleno)', value: 'principal' },
+          { title: 'Botón secundario (borde)', value: 'secundario' },
+        ],
+        layout: 'radio',
+      },
+    }),
+    defineField({
+      name: 'alineacion', title: 'Alineación', type: 'string', initialValue: 'izquierda',
+      options: {
+        list: [
+          { title: 'Izquierda', value: 'izquierda' },
+          { title: 'Centrado', value: 'centro' },
+        ],
+        layout: 'radio',
+      },
+    }),
+  ],
+  preview: {
+    select: { title: 'etiqueta', subtitle: 'url' },
+    prepare: ({ title, subtitle }) => ({ title: `Botón: ${title || 'Sin texto'}`, subtitle }),
+  },
+});
+
 const textoLibre = (name: string, title: string, extra: Record<string, unknown> = {}) =>
-  defineField({ name, title, type: 'array', of: [{ type: 'block' }, { type: 'bloqueImagen' }, { type: 'bloqueGaleria' }, { type: 'bloqueHtml' }], ...extra });
+  defineField({
+    name,
+    title,
+    type: 'array',
+    of: [
+      {
+        type: 'block',
+        styles: [
+          { title: 'Párrafo normal', value: 'normal' },
+          { title: 'Título de sección (H2)', value: 'h2' },
+          { title: 'Subtítulo (H3)', value: 'h3' },
+          { title: 'Subtítulo menor (H4)', value: 'h4' },
+          { title: 'Encabezado (H5)', value: 'h5' },
+          { title: 'Cita destacada', value: 'blockquote' },
+          { title: 'Párrafo centrado', value: 'normal-centro' },
+          { title: 'Párrafo a la derecha', value: 'normal-derecha' },
+          { title: 'Título H2 centrado', value: 'h2-centro' },
+        ],
+        marks: {
+          decorators: [
+            { title: 'Negrita', value: 'strong' },
+            { title: 'Cursiva', value: 'em' },
+            { title: 'Subrayado', value: 'underline' },
+            { title: 'Tachado', value: 'strike-through' },
+            { title: 'Código / Monoespaciada', value: 'code' },
+            { title: 'Resaltado', value: 'resaltado' },
+            { title: 'Letra editorial (Serif)', value: 'serif' },
+            { title: 'Letra pequeña / Nota', value: 'pequeno' },
+          ],
+        },
+      },
+      { type: 'bloqueImagen' },
+      { type: 'bloqueGaleria' },
+      { type: 'bloqueRecuadro' },
+      { type: 'bloqueBoton' },
+      { type: 'bloqueHtml' },
+    ],
+    ...extra,
+  });
 
 const negocio = defineType({
   name: 'negocio', title: 'Datos del negocio', type: 'document',
@@ -341,6 +440,9 @@ const buscadores = defineType({
     }),
     interruptor('publicarLlmsTxt', 'Publicar resumen para asistentes de IA (/llms.txt)', true, {
       description: 'Genera automáticamente /llms.txt con la información de tu negocio, servicios, preguntas frecuentes y artículos para que asistentes de IA (ChatGPT, Claude, Perplexity…) entiendan mejor tu web.',
+    }),
+    interruptor('publicarSitemap', 'Publicar mapa del sitio para buscadores (/sitemap-index.xml)', true, {
+      description: 'Genera automáticamente /sitemap-index.xml y /sitemap-0.xml al compilar la web (`npm run build` o Netlify) con todas las páginas públicas, su prioridad y fecha de actualización (`lastmod`), excluyendo páginas ocultas (noindex). Es la URL que se envía en Google Search Console.',
     }),
     texto('searchConsole', 'Código de Google Search Console', {
       description: 'Solo el código de verificación (el valor de "content" de la etiqueta meta). Déjalo vacío si no lo usas.',
@@ -749,4 +851,4 @@ const enlaces = defineType({
   preview: { prepare: () => ({ title: 'Página /enlaces (Link in bio)' }) },
 });
 
-export const schemaTypes = [negocio, portada, sobre, resenas, contacto, buscadores, legal, blogAjustes, comentario, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, bloqueImagen, bloqueGaleria, bloqueHtml];
+export const schemaTypes = [negocio, portada, sobre, resenas, contacto, buscadores, legal, blogAjustes, comentario, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, bloqueImagen, bloqueGaleria, bloqueRecuadro, bloqueBoton, bloqueHtml];
