@@ -16,6 +16,17 @@ Tu contenido (textos, imágenes, entradas) vive en Sanity, no en el código: act
 
 ---
 
+## 2026-12-10 · SEO avanzado en entradas/páginas, Redirecciones 301 y `lastmod` fiable (`v2026.12.10`)
+
+- **Nuevo:**
+  - **Canonical manual** e **imagen para redes sociales (OG / X)** opcionales en la pestaña *3. Google e IA* de entradas del blog y páginas/landings (`studio/schemas/index.ts`, `BaseLayout.astro`, `[slug].astro`, `blog/[slug].astro`).
+  - **Redirecciones 301 / 302 en Sanity** (`4. Contacto, buscadores y legal → Redirecciones 301`): al compilar, `web/scripts/redirecciones.mjs` genera `dist/_redirects` para Netlify automáticamente.
+- **Mejorado:**
+  - `web/src/modulos/sitemap.mjs`: consulta `_updatedAt` de Sanity para que `<lastmod>` en `/sitemap-0.xml` refleje la última edición real de cada ruta.
+- **Si actualizas:** ejecuta **`npm run publicar-panel`** para que aparezcan los nuevos campos y *Redirecciones 301* en Sanity Studio.
+
+---
+
 ## 2026-12-07 · Regla «Sanity primero», `verificar-sanity`, guía Codex/Windows y `FRASES-AGENTE.md` (`v2026.12.07`)
 
 - **Nuevo:**

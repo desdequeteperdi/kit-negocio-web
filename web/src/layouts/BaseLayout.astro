@@ -16,6 +16,7 @@ interface Props {
   tipo?: 'website' | 'article';
   fechaPublicacion?: string;
   fechaModificacion?: string;
+  canonical?: string;
 }
 const c = await getContenido();
 const {
@@ -27,13 +28,14 @@ const {
   tipo = 'website',
   fechaPublicacion,
   fechaModificacion,
+  canonical,
 } = Astro.props;
 const t = temas[c.negocio.tema] ?? temas.verde;
 const estilo = estilos.includes(c.negocio.estilo) ? c.negocio.estilo : 'clasico';
 // Solo se aceptan códigos con el formato esperado; cualquier otra cosa se ignora
 const valido = (v: string | undefined, re: RegExp) => (v && re.test(v) ? v : '');
 const searchConsole = valido(c.buscadores.searchConsole, /^[\w-]{20,100}$/);
-const canonica = new URL(Astro.url.pathname, Astro.site).href;
+const canonica = canonical && /^https?:\/\//.test(canonical) ? canonical : new URL(Astro.url.pathname, Astro.site).href;
 // Las redes no muestran SVG: solo se usa una imagen para compartir si es de otro formato
 const ogImagen = [imagen, c.buscadores.imagenCompartir, c.portada.imagen]
   .filter((i): i is string => Boolean(i) && !/\.svg(\?|$)/i.test(i as string))

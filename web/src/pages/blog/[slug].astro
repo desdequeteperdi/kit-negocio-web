@@ -22,9 +22,10 @@ const urlPagina = new URL(`/blog/${e.slug}`, Astro.site).href;
   titulo={e.seoTitulo || `${e.titulo} | Blog`}
   descripcion={e.seoDescripcion || e.resumen}
   tipo="article"
-  imagen={e.imagen}
-  imagenAlt={e.alt}
+  imagen={e.imagenCompartir || e.imagen}
+  imagenAlt={e.imagenCompartir ? (e.imagenCompartirAlt || e.alt) : e.alt}
   noindex={e.noindex}
+  canonical={e.canonical}
   fechaPublicacion={e.fecha}
   fechaModificacion={e.actualizada || e.fecha}
 >

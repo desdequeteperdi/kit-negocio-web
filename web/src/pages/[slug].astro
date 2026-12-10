@@ -30,9 +30,10 @@ const faqJson = p.faqs.length > 0
 <BaseLayout
   titulo={p.seoTitulo || `${p.titulo} | ${c.negocio.nombre}`}
   descripcion={p.seoDescripcion || p.subtitulo || c.buscadores.descripcion}
-  imagen={p.imagen}
-  imagenAlt={p.alt}
+  imagen={p.imagenCompartir || p.imagen}
+  imagenAlt={p.imagenCompartir ? (p.imagenCompartirAlt || p.alt) : p.alt}
   noindex={p.noindex}
+  canonical={p.canonical}
 >
   {faqJson && <script slot="head" type="application/ld+json" set:html={faqJson}></script>}
 

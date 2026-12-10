@@ -18,7 +18,9 @@ export type Entrada = {
   imagen: string; alt: string; galeria: FotoGaleria[];
   autor: string; autorRol: string; actualizada: string; etiquetas: string[]; faqs: { pregunta: string; respuesta: string }[];
   comentarios: 'heredar' | 'activados' | 'desactivados';
-  seoTitulo: string; seoDescripcion: string; noindex: boolean; cuerpoHtml: string;
+  seoTitulo: string; seoDescripcion: string; noindex: boolean;
+  canonical: string; imagenCompartir: string; imagenCompartirAlt: string;
+  cuerpoHtml: string;
 };
 export type Categoria = { slug: string; nombre: string; descripcion: string; orden: number; imagen: string; alt: string };
 export type Producto = {
@@ -32,8 +34,10 @@ export type Pagina = {
   mostrar: boolean; mostrarEnMenu: boolean; orden: number; textoMenu: string;
   mostrarContacto: boolean; textoBotonContacto: string; mostrarNewsletter: boolean;
   seoTitulo: string; seoDescripcion: string; noindex: boolean;
+  canonical: string; imagenCompartir: string; imagenCompartirAlt: string;
   faqs: { pregunta: string; respuesta: string }[]; cuerpoHtml: string;
 };
+export type Redireccion = { origen: string; destino: string; codigo: 301 | 302 };
 export type BotonEnlace = { etiqueta: string; url: string; destacado: boolean };
 export type EnlacesConfig = {
   mostrar: boolean; titulo: string; bio: string; imagen: string; alt: string;
@@ -55,6 +59,7 @@ export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'en
   paginas: Pagina[];
   enlaces: EnlacesConfig;
   resenas: ResenasConfig;
+  redirecciones: Redireccion[];
 };
 
 const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', '404']);
@@ -103,7 +108,7 @@ const consulta = `{
   "entradas": *[_type == "entrada" && defined(slug.current)] | order(fecha desc){
     _id, "slug": slug.current, titulo, fecha, categoria, resumen, respuestaDirecta, "imagen": imagen.asset->url, "alt": imagen.alt,
     galeria[]{alt, pie, "url": asset->url},
-    autor, autorRol, actualizada, etiquetas, faqs[]{pregunta, respuesta}, comentarios, seoTitulo, seoDescripcion, noindex,
+    autor, autorRol, actualizada, etiquetas, faqs[]{pregunta, respuesta}, comentarios, seoTitulo, seoDescripcion, noindex, canonical, "imagenCompartir": imagenCompartir.asset->url, "imagenCompartirAlt": imagenCompartir.alt,
     cuerpo[]{..., _type == "bloqueImagen" => {"url": imagen.asset->url}, _type == "bloqueGaleria" => {..., imagenes[]{..., "url": asset->url}}}
   },
   "secciones": *[_type == "seccion" && mostrar != false] | order(orden asc){
@@ -113,14 +118,15 @@ const consulta = `{
   "paginas": *[_type == "pagina" && mostrar != false && defined(slug.current)] | order(orden asc, _createdAt desc){
     "slug": slug.current, titulo, tipo, subtitulo, "imagen": imagen.asset->url, "alt": imagen.alt,
     mostrar, mostrarEnMenu, orden, textoMenu, mostrarContacto, textoBotonContacto, mostrarNewsletter,
-    seoTitulo, seoDescripcion, noindex, faqs[]{pregunta, respuesta},
+    seoTitulo, seoDescripcion, noindex, canonical, "imagenCompartir": imagenCompartir.asset->url, "imagenCompartirAlt": imagenCompartir.alt, faqs[]{pregunta, respuesta},
     cuerpo[]{..., _type == "bloqueImagen" => {"url": imagen.asset->url}, _type == "bloqueGaleria" => {..., imagenes[]{..., "url": asset->url}}}
   },
   "enlaces": *[_id == "enlaces"][0]{
     mostrar, titulo, bio, "imagen": imagen.asset->url, "alt": imagen.alt,
     botones[]{etiqueta, url, destacado},
     mostrarWhatsapp, mostrarUltimasEntradas, mostrarRedes, noindex
-  }
+  },
+  "redirecciones": *[_type == "redireccion" && activa != false]{origen, destino, codigo}
 }`;
 
 // Rellena lo que falte en una entrada para que la web nunca se rompa
@@ -140,6 +146,9 @@ function normalizar(e: any, cuerpoHtml: string): Entrada {
     comentarios: modoComentarios,
     seoTitulo: e.seoTitulo ?? '', seoDescripcion: e.seoDescripcion ?? '',
     noindex: e.noindex === true,
+    canonical: typeof e.canonical === 'string' && /^https?:\/\//.test(e.canonical.trim()) ? e.canonical.trim() : '',
+    imagenCompartir: optimizada(e.imagenCompartir, 'w=1200&h=630&fit=crop&fm=jpg&q=80'),
+    imagenCompartirAlt: e.imagenCompartirAlt ?? '',
     cuerpoHtml,
   };
 }
@@ -176,6 +185,9 @@ function normalizarPagina(p: any, cuerpoHtml: string): Pagina {
     seoTitulo: p.seoTitulo ?? '',
     seoDescripcion: p.seoDescripcion ?? '',
     noindex: p.noindex === true,
+    canonical: typeof p.canonical === 'string' && /^https?:\/\//.test(p.canonical.trim()) ? p.canonical.trim() : '',
+    imagenCompartir: optimizada(p.imagenCompartir, 'w=1200&h=630&fit=crop&fm=jpg&q=80'),
+    imagenCompartirAlt: p.imagenCompartirAlt ?? '',
     faqs: (p.faqs ?? []).filter((f: any) => f?.pregunta && f?.respuesta),
     cuerpoHtml,
   };
@@ -276,6 +288,9 @@ async function desdeSanity(): Promise<Contenido> {
     secciones: (r.secciones ?? []).map((x: any) => ({ orden: x.orden ?? 1, lugar: x.lugar ?? 'antes-contacto', titulo: x.titulo ?? '', html: aHtml(x.contenido) })),
     paginas: (r.paginas ?? []).map(({ cuerpo, ...p }: any) => normalizarPagina(p, aHtml(cuerpo))),
     enlaces: normalizarEnlaces(r.enlaces),
+    redirecciones: (r.redirecciones ?? [])
+      .filter((x: any) => typeof x?.origen === 'string' && typeof x?.destino === 'string' && /^\/[^\s]*$/.test(x.origen.trim()) && /^(\/|https:\/\/)[^\s]*$/.test(x.destino.trim()))
+      .map((x: any): Redireccion => ({ origen: x.origen.trim(), destino: x.destino.trim(), codigo: x.codigo === 302 ? 302 : 301 })),
   } as Contenido;
 }
 
@@ -289,6 +304,7 @@ function desdeArchivo(): Contenido {
     secciones: [],
     paginas: (datos.paginas ?? []).map(({ cuerpo, ...p }) => normalizarPagina(p, parrafosAHtml(cuerpo))),
     enlaces: normalizarEnlaces(datos.enlaces),
+    redirecciones: [],
   };
 }
 

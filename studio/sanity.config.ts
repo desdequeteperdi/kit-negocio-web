@@ -221,6 +221,7 @@ export default defineConfig({
                     itemUnico(S, 'reservas'),
                     S.divider(),
                     itemUnico(S, 'buscadores'),
+                    S.documentTypeListItem('redireccion').title('Redirecciones 301'),
                     itemUnico(S, 'legal'),
                   ]),
               ),

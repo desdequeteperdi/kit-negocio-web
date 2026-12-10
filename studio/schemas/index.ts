@@ -21,6 +21,26 @@ const altImagen = (extra: Record<string, unknown> = {}) =>
     ...extra,
   });
 
+const camposSeoExtra = () => [
+  defineField({
+    name: 'canonical',
+    title: 'Canonical manual (opcional)',
+    type: 'url',
+    group: 'seo',
+    description: 'Déjalo vacío para usar la URL de esta página. Úsalo solo si republicas un contenido externo.',
+    validation: (r) => r.uri({ scheme: ['https'] }),
+  }),
+  defineField({
+    name: 'imagenCompartir',
+    title: 'Imagen para redes sociales (OG / X, opcional)',
+    type: 'image',
+    group: 'seo',
+    description: 'Opcional (1200 × 630 px). Si la dejas vacía, se usa la imagen principal.',
+    options: { hotspot: true, accept: FORMATOS_IMAGEN },
+    fields: [altImagen()],
+  }),
+];
+
 // Bloques que se pueden colocar dentro de un texto largo
 const bloqueImagen = defineType({
   name: 'bloqueImagen', title: 'Imagen', type: 'object',
@@ -637,6 +657,7 @@ const entrada = defineType({
       group: 'seo',
       description: 'Actívalo si es una prueba de clase y no quieres que aparezca en buscadores ni en /llms.txt.',
     }),
+    ...camposSeoExtra(),
   ],
   orderings: [{ title: 'Más recientes', name: 'fecha', by: [{ field: 'fecha', direction: 'desc' }] }],
   preview: { select: { title: 'titulo', subtitle: 'fecha', media: 'imagen' } },
@@ -794,6 +815,7 @@ const pagina = defineType({
       group: 'seo',
       description: 'Útil para pruebas de clase o landings temporales de anuncios.',
     }),
+    ...camposSeoExtra(),
   ],
   orderings: [{ title: 'Orden', name: 'orden', by: [{ field: 'orden', direction: 'asc' }] }],
   preview: {
@@ -851,4 +873,48 @@ const enlaces = defineType({
   preview: { prepare: () => ({ title: 'Página /enlaces (Link in bio)' }) },
 });
 
-export const schemaTypes = [negocio, portada, sobre, resenas, contacto, buscadores, legal, blogAjustes, comentario, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, bloqueImagen, bloqueGaleria, bloqueRecuadro, bloqueBoton, bloqueHtml];
+const redireccion = defineType({
+  name: 'redireccion',
+  title: 'Redirección 301',
+  type: 'document',
+  fields: [
+    texto('origen', 'Ruta antigua (empieza por /)', {
+      description: 'Por ejemplo: /blog/articulo-viejo',
+      validation: (r) => r.required().custom((v: string | undefined) => {
+        const s = (v ?? '').trim();
+        return /^\/[^\s]*$/.test(s) ? true : 'Debe empezar por / y no tener espacios';
+      }),
+    }),
+    texto('destino', 'Ruta nueva o URL destino', {
+      description: 'Por ejemplo: /blog/articulo-nuevo o https://ejemplo.com/algo',
+      validation: (r) => r.required().custom((v: string | undefined) => {
+        const s = (v ?? '').trim();
+        return /^(\/|https:\/\/)[^\s]*$/.test(s) ? true : 'Debe empezar por / o https:// y no tener espacios';
+      }),
+    }),
+    defineField({
+      name: 'codigo',
+      title: 'Tipo de redirección',
+      type: 'number',
+      initialValue: 301,
+      options: {
+        list: [
+          { title: '301 · Permanente (recomendada al cambiar una URL)', value: 301 },
+          { title: '302 · Temporal', value: 302 },
+        ],
+        layout: 'radio',
+      },
+    }),
+    interruptor('activa', 'Activa', true),
+    texto('nota', 'Nota (opcional)', { description: 'Para recordar por qué se creó esta redirección.' }),
+  ],
+  preview: {
+    select: { origen: 'origen', destino: 'destino', codigo: 'codigo', activa: 'activa' },
+    prepare: ({ origen, destino, codigo, activa }) => ({
+      title: `${origen || '?'} → ${destino || '?'}`,
+      subtitle: `${activa === false ? 'Desactivada · ' : ''}${codigo || 301}`,
+    }),
+  },
+});
+
+export const schemaTypes = [negocio, portada, sobre, resenas, contacto, buscadores, legal, blogAjustes, comentario, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, redireccion, bloqueImagen, bloqueGaleria, bloqueRecuadro, bloqueBoton, bloqueHtml];
