@@ -88,7 +88,8 @@ Cada entrada está dividida en tres pestañas para trabajar con orden:
   - **Categoría:** clasificación principal del artículo (por ejemplo, *Terrazas* o *Mantenimiento*). Cada categoría genera sola su página en `/blog/categoria/…`.
   - **Etiquetas:** palabras clave transversales. Cada etiqueta tiene su propia página en `/blog/etiqueta/…`.
   - **Galería de fotos de la entrada:** para mostrar 1 o varias fotos adicionales en cuadrícula sin tener que insertarlas entre párrafos.
-  - **Autor o autora** y **Cargo o especialidad:** refuerzan la autoría y credibilidad ante lectores, Google y asistentes de IA.
+  - **Autor o autora**, **Cargo o especialidad**, **Enlace al perfil (`autorUrl`)** y **Foto del autor/a (`autorImagen`)**: refuerzan la autoría y credibilidad (E-E-A-T) ante lectores, Google y asistentes de IA.
+  - **Tabla comparativa (`bloqueTabla` en el cuerpo):** permite insertar tablas HTML reales (columnas y filas editables) dentro de artículos, páginas o secciones.
   - **Fecha de última actualización** y **Comentarios en esta entrada** (seguir el ajuste general del blog, activarlos solo en esta entrada o desactivarlos).
 - **3. Google e IA:**
   - **Título y descripción en Google (opcionales):** máximo 70 y 160 caracteres.

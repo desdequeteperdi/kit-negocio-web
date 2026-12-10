@@ -16,7 +16,7 @@ export type ComentarioItem = { entradaId: string; autor: string; texto: string; 
 export type Entrada = {
   id: string; slug: string; titulo: string; fecha: string; categoria: string; resumen: string; respuestaDirecta: string;
   imagen: string; alt: string; galeria: FotoGaleria[];
-  autor: string; autorRol: string; actualizada: string; etiquetas: string[]; faqs: { pregunta: string; respuesta: string }[];
+  autor: string; autorRol: string; autorUrl: string; autorImagen: string; actualizada: string; etiquetas: string[]; faqs: { pregunta: string; respuesta: string }[];
   comentarios: 'heredar' | 'activados' | 'desactivados';
   seoTitulo: string; seoDescripcion: string; noindex: boolean;
   canonical: string; imagenCompartir: string; imagenCompartirAlt: string;
@@ -108,7 +108,7 @@ const consulta = `{
   "entradas": *[_type == "entrada" && defined(slug.current)] | order(fecha desc){
     _id, "slug": slug.current, titulo, fecha, categoria, resumen, respuestaDirecta, "imagen": imagen.asset->url, "alt": imagen.alt,
     galeria[]{alt, pie, "url": asset->url},
-    autor, autorRol, actualizada, etiquetas, faqs[]{pregunta, respuesta}, comentarios, seoTitulo, seoDescripcion, noindex, canonical, "imagenCompartir": imagenCompartir.asset->url, "imagenCompartirAlt": imagenCompartir.alt,
+    autor, autorRol, autorUrl, "autorImagen": autorImagen.asset->url, actualizada, etiquetas, faqs[]{pregunta, respuesta}, comentarios, seoTitulo, seoDescripcion, noindex, canonical, "imagenCompartir": imagenCompartir.asset->url, "imagenCompartirAlt": imagenCompartir.alt,
     cuerpo[]{..., _type == "bloqueImagen" => {"url": imagen.asset->url}, _type == "bloqueGaleria" => {..., imagenes[]{..., "url": asset->url}}}
   },
   "secciones": *[_type == "seccion" && mostrar != false] | order(orden asc){
@@ -140,7 +140,10 @@ function normalizar(e: any, cuerpoHtml: string): Entrada {
     galeria: (e.galeria ?? [])
       .map((g: any) => ({ url: optimizada(g?.url, 'w=800&auto=format'), alt: g?.alt ?? '', pie: g?.pie ?? '' }))
       .filter((g: FotoGaleria) => Boolean(g.url)),
-    autor: e.autor ?? '', autorRol: e.autorRol ?? '', actualizada: e.actualizada ?? '',
+    autor: e.autor ?? '', autorRol: e.autorRol ?? '',
+    autorUrl: typeof e.autorUrl === 'string' && /^(\/|https:\/\/)[^\s]*$/.test(e.autorUrl.trim()) ? e.autorUrl.trim() : '',
+    autorImagen: optimizada(e.autorImagen, 'w=160&h=160&fit=crop&auto=format'),
+    actualizada: e.actualizada ?? '',
     etiquetas: (e.etiquetas ?? []).filter(Boolean),
     faqs: (e.faqs ?? []).filter((f: any) => f?.pregunta && f?.respuesta),
     comentarios: modoComentarios,

@@ -37,6 +37,8 @@ const grafo: Record<string, unknown>[] = [
       '@type': e.autor ? 'Person' : 'Organization',
       name: autor,
       ...(e.autor && e.autorRol && { jobTitle: e.autorRol }),
+      ...(e.autor && e.autorUrl && { url: abs(e.autorUrl) }),
+      ...(e.autor && e.autorImagen && { image: abs(e.autorImagen) }),
     },
     publisher: { '@type': 'Organization', name: n.nombre, url: abs('/') },
     mainEntityOfPage: url,

@@ -61,6 +61,22 @@ export function aHtml(bloques: any[] | null | undefined): string {
           const externo = /^https?:\/\//.test(url) ? ' target="_blank" rel="noopener noreferrer"' : '';
           return `<p class="${claseWrap}"><a class="${claseBtn}" href="${escapa(url)}"${externo}>${escapa(etiqueta)}</a></p>`;
         },
+        bloqueTabla: ({ value }: any) => {
+          const cols = Array.isArray(value.columnas) ? value.columnas.map((c: unknown) => String(c ?? '')) : [];
+          const filas = Array.isArray(value.filas) ? value.filas : [];
+          if (!cols.length && !filas.length) return '';
+          const caption = value.titulo ? `<caption>${escapa(String(value.titulo))}</caption>` : '';
+          const thead = cols.length ? `<thead><tr>${cols.map((c: string) => `<th scope="col">${escapa(c)}</th>`).join('')}</tr></thead>` : '';
+          const tbody = filas.length
+            ? `<tbody>${filas.map((f: any) => {
+                const celdas = Array.isArray(f?.celdas) ? f.celdas : [];
+                const total = Math.max(cols.length, celdas.length);
+                const tds = Array.from({ length: total }, (_, i) => `<td>${escapa(String(celdas[i] ?? ''))}</td>`).join('');
+                return `<tr>${tds}</tr>`;
+              }).join('')}</tbody>`
+            : '';
+          return `<div class="tabla-envoltorio"><table class="tabla-datos">${caption}${thead}${tbody}</table></div>`;
+        },
         // Código HTML pegado por quien edita la web: se publica tal cual
         bloqueHtml: ({ value }: any) => value.codigo ?? '',
       },

@@ -137,3 +137,11 @@ a.resena-fuente:hover { text-decoration: underline; }
 .resena-texto { margin: 0; font-style: normal; }
 .resena-autor { background: transparent; color: #444; padding: 0; font-size: .9rem; }
 .resena-fecha { color: #666; }
+
+.autor-meta { display: flex; align-items: center; gap: .6rem; }
+.autor-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.tabla-envoltorio { overflow-x: auto; margin: 1.5rem 0; }
+.tabla-datos { width: 100%; border-collapse: collapse; font-size: .95rem; text-align: left; }
+.tabla-datos caption { font-weight: 600; text-align: left; margin-bottom: .5rem; color: var(--oscuro); }
+.tabla-datos th, .tabla-datos td { padding: .65rem .85rem; border: 1px solid #d4d4d8; vertical-align: top; }
+.tabla-datos th { background: var(--suave); color: var(--oscuro); font-weight: 600; }

@@ -159,6 +159,52 @@ const bloqueBoton = defineType({
   },
 });
 
+const bloqueTabla = defineType({
+  name: 'bloqueTabla',
+  title: 'Tabla comparativa',
+  type: 'object',
+  fields: [
+    texto('titulo', 'Título de la tabla (opcional)'),
+    defineField({
+      name: 'columnas',
+      title: 'Columnas (cabecera)',
+      type: 'array',
+      of: [{ type: 'string' }],
+      description: 'Por ejemplo: Opción, Precio, Ideal para…',
+      validation: (r) => r.required().min(1),
+    }),
+    defineField({
+      name: 'filas',
+      title: 'Filas de datos',
+      type: 'array',
+      of: [{
+        type: 'object',
+        name: 'filaTabla',
+        title: 'Fila',
+        fields: [
+          defineField({
+            name: 'celdas',
+            title: 'Valores de la fila (en el mismo orden que las columnas)',
+            type: 'array',
+            of: [{ type: 'string' }],
+          }),
+        ],
+        preview: {
+          select: { celdas: 'celdas' },
+          prepare: ({ celdas }) => ({ title: Array.isArray(celdas) && celdas.length ? celdas.join(' · ') : 'Fila vacía' }),
+        },
+      }],
+    }),
+  ],
+  preview: {
+    select: { title: 'titulo', cols: 'columnas' },
+    prepare: ({ title, cols }) => ({
+      title: title || 'Tabla comparativa',
+      subtitle: Array.isArray(cols) && cols.length ? cols.join(' | ') : 'Sin columnas',
+    }),
+  },
+});
+
 const textoLibre = (name: string, title: string, extra: Record<string, unknown> = {}) =>
   defineField({
     name,
@@ -195,6 +241,7 @@ const textoLibre = (name: string, title: string, extra: Record<string, unknown> 
       { type: 'bloqueGaleria' },
       { type: 'bloqueRecuadro' },
       { type: 'bloqueBoton' },
+      { type: 'bloqueTabla' },
       { type: 'bloqueHtml' },
     ],
     ...extra,
@@ -627,6 +674,22 @@ const entrada = defineType({
       group: 'organizacion',
       description: 'Refuerza la credibilidad ante lectores, Google y asistentes de IA (por ejemplo: «Paisajista en Madrid · 10 años de experiencia»).',
     }),
+    texto('autorUrl', 'Enlace al perfil del autor/a (opcional)', {
+      group: 'organizacion',
+      description: 'Tu web, /sobre-mi, GitHub o LinkedIn. Empieza por / o https://',
+      validation: (r) => r.custom((v: string | undefined) => {
+        const s = (v ?? '').trim();
+        return !s || /^(\/|https:\/\/)[^\s]*$/.test(s) ? true : 'Debe empezar por / o https://';
+      }),
+    }),
+    defineField({
+      name: 'autorImagen',
+      title: 'Foto del autor/a (opcional)',
+      type: 'image',
+      group: 'organizacion',
+      description: 'Refuerza la autoría (E-E-A-T) junto al nombre en la cabecera del artículo.',
+      options: { hotspot: true, accept: FORMATOS_IMAGEN },
+    }),
     defineField({
       name: 'actualizada', title: 'Fecha de última actualización', type: 'date', group: 'organizacion',
       description: 'Rellénala cuando revises o amplíes la entrada.',
@@ -917,4 +980,4 @@ const redireccion = defineType({
   },
 });
 
-export const schemaTypes = [negocio, portada, sobre, resenas, contacto, buscadores, legal, blogAjustes, comentario, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, redireccion, bloqueImagen, bloqueGaleria, bloqueRecuadro, bloqueBoton, bloqueHtml];
+export const schemaTypes = [negocio, portada, sobre, resenas, contacto, buscadores, legal, blogAjustes, comentario, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, redireccion, bloqueImagen, bloqueGaleria, bloqueRecuadro, bloqueBoton, bloqueTabla, bloqueHtml];

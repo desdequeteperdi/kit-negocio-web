@@ -37,10 +37,25 @@ const urlPagina = new URL(`/blog/${e.slug}`, Astro.site).href;
     </p>
     <h1>{e.titulo}</h1>
     {(e.autor || actualizada) && (
-      <p class="meta">
-        {e.autor && <>Por <strong>{e.autor}</strong>{e.autorRol && ` (${e.autorRol})`}</>}
-        {e.autor && actualizada && ' · '}
-        {actualizada && <>Actualizado el <time datetime={e.actualizada}>{actualizada}</time></>}
+      <p class="meta autor-meta">
+        {e.autorImagen && <img class="autor-avatar" src={e.autorImagen} alt={e.autor || 'Autor'} width="32" height="32" loading="lazy" />}
+        <span>
+          {e.autor && (
+            <>
+              Por{' '}
+              {e.autorUrl ? (
+                <a href={e.autorUrl} {...(/^https:\/\//.test(e.autorUrl) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                  <strong>{e.autor}</strong>
+                </a>
+              ) : (
+                <strong>{e.autor}</strong>
+              )}
+              {e.autorRol && ` (${e.autorRol})`}
+            </>
+          )}
+          {e.autor && actualizada && ' · '}
+          {actualizada && <>Actualizado el <time datetime={e.actualizada}>{actualizada}</time></>}
+        </span>
       </p>
     )}
     {e.respuestaDirecta && (
