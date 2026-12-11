@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getContenido } from '../lib/contenido';
+const c = await getContenido();
+const { legal, negocio, buscadores, cookies } = c;
+const seguimiento = Boolean(cookies.mostrar || buscadores.ga4 || buscadores.gtm || buscadores.metaPixel);
+---
+<BaseLayout titulo={`Política de cookies | ${negocio.nombre}`}>
+  <div class="texto-legal">
+    <h1>Política de cookies</h1>
+    {legal.cookiesHtml ? (
+      <div set:html={legal.cookiesHtml} />
+    ) : (
+      <>
+        <p><strong>Titular:</strong> {legal.titular} · {negocio.email}</p>
+        <p>Una cookie es un pequeño archivo de texto que se guarda en tu navegador cuando visitas una web para recordar preferencias o medir el uso del sitio.</p>
+        {seguimiento ? (
+          <>
+            <p><strong>Cookies técnicas:</strong> necesarias para recordar tu decisión sobre el banner de consentimiento en tu navegador (`localStorage`).</p>
+            <p><strong>Cookies de analítica y medición:</strong> solo se activan si pulsas «Aceptar» en el banner de cookies{buscadores.ga4 ? ' (Google Analytics 4)' : ''}{buscadores.gtm ? ' (Google Tag Manager)' : ''}{buscadores.metaPixel ? ' (Píxel de Meta)' : ''}.</p>
+            <p>Puedes aceptar, rechazar o cambiar tu decisión en cualquier momento desde el enlace <a href="#cookies" onclick="window.abrirCookies && window.abrirCookies(); return false;">Configurar cookies</a> del pie de página, o bloqueando las cookies desde los ajustes de tu navegador.</p>
+          </>
+        ) : (
+          <p>Actualmente esta web no carga cookies publicitarias ni de analítica de terceros.</p>
+        )}
+      </>
+    )}
+    <p><a href="/">Volver al inicio</a></p>
+  </div>
+</BaseLayout>

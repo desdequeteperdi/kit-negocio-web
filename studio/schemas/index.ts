@@ -561,6 +561,18 @@ const legal = defineType({
     }),
     texto('plazoEntrega', 'Condiciones de venta: plazo de entrega', { description: 'Solo se usa si algún producto tiene enlace de pago. Productos físicos: 3 a 5 días laborables en la península. Digitales: cómo se entrega, por ejemplo «enlace de descarga en la página tras el pago y por email».' }),
     parrafo('devoluciones', 'Condiciones de venta: devoluciones (solo productos físicos)', { description: 'Solo se usa si algún producto tiene enlace de pago. Por ejemplo: 14 días naturales desde la recepción, con el producto sin usar.' }),
+    textoLibre('avisoLegalTexto', 'Aviso legal personalizado (opcional)', {
+      description: 'Si lo rellenas, sustituye al texto automático de /aviso-legal. Si lo dejas vacío, se usa el borrador automático con tus datos.',
+    }),
+    textoLibre('privacidadTexto', 'Política de privacidad personalizada (opcional)', {
+      description: 'Si la rellenas, sustituye al texto automático de /privacidad. Si la dejas vacía, se usa el borrador automático.',
+    }),
+    textoLibre('cookiesTexto', 'Política de cookies personalizada (opcional)', {
+      description: 'Se publica en /politica-de-cookies. Si la dejas vacía, se muestra un resumen automático según tus ajustes de cookies y analítica.',
+    }),
+    textoLibre('condicionesTexto', 'Términos y condiciones / Condiciones de uso (opcional)', {
+      description: 'Activa y personaliza la página /condiciones (ToS / condiciones de contratación o venta). Si la dejas vacía y no hay tienda, /condiciones no se publica.',
+    }),
   ],
   preview: { prepare: () => ({ title: 'Datos legales' }) },
 });

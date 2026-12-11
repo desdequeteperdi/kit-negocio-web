@@ -25,7 +25,7 @@ El menú de la izquierda está organizado en **cuatro grupos** para que encuentr
 3. **3. Catálogo y tienda**
    - **Catálogo: ajustes**, **Categorías del catálogo** y **Productos**.
 4. **4. Contacto, buscadores y legal**
-   - **Contacto**, **Preguntas frecuentes de la portada**, **Newsletter**, **Consulta por WhatsApp** *(opcional)*, **Reservas con Google Calendar** *(opcional)*, **Google, IA y buscadores** (título, descripción, imagen al compartir, resumen `/llms.txt` para asistentes de IA, Search Console, Analytics y píxel), **Banner de cookies** (activar y personalizar el aviso compacto de consentimiento), **Redirecciones 301** (para redirigir URLs antiguas sin perder tráfico) y **Datos legales**.
+   - **Contacto**, **Preguntas frecuentes de la portada**, **Newsletter**, **Consulta por WhatsApp** *(opcional)*, **Reservas con Google Calendar** *(opcional)*, **Google, IA y buscadores** (título, descripción, imagen al compartir, resumen `/llms.txt` para asistentes de IA, Search Console, Analytics y píxel), **Banner de cookies** (activar y personalizar el aviso compacto de consentimiento), **Redirecciones 301** (para redirigir URLs antiguas sin perder tráfico) y **Datos legales** (datos fiscales + textos completos personalizables para `/aviso-legal`, `/privacidad`, `/politica-de-cookies` y `/condiciones`).
 
 ## Cambiar un texto
 

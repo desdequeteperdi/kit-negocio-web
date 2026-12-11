@@ -52,13 +52,17 @@ export type ResenasConfig = {
   mostrar: boolean; titulo: string; texto: string; urlDejarResena: string; textoBotonResena: string;
   perfiles: PerfilResenas[]; lista: ResenaItem[];
 };
-export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'enlaces' | 'resenas'> & {
+export type LegalConfig = typeof datos.legal & {
+  avisoLegalHtml: string; privacidadHtml: string; cookiesHtml: string; condicionesHtml: string;
+};
+export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'enlaces' | 'resenas' | 'legal'> & {
   blog: Omit<typeof datos.blog, 'entradas'> & { entradas: Entrada[]; comentariosLista: ComentarioItem[] };
   catalogo: { mostrar: boolean; titulo: string; introduccion: string; textoBoton: string; tienda: boolean; textoBotonPago: string; categorias: Categoria[]; productos: Producto[] };
   secciones: Seccion[];
   paginas: Pagina[];
   enlaces: EnlacesConfig;
   resenas: ResenasConfig;
+  legal: LegalConfig;
   redirecciones: Redireccion[];
 };
 
@@ -92,7 +96,13 @@ const consulta = `{
   "reservas": *[_id == "reservas"][0]{mostrar, titulo, texto, textoBoton, consentimiento, duraciones, precioPorHora, horaInicio, horaFin, dias, antelacionHoras, diasMaximos},
   "buscadores": *[_id == "buscadores"][0]{titulo, descripcion, publicarLlmsTxt, publicarSitemap, searchConsole, ga4, gtm, metaPixel, "imagenCompartir": imagenCompartir.asset->url},
   "cookies": *[_id == "cookies"][0]{mostrar, texto, textoAceptar, textoRechazar, textoEnlace},
-  "legal": *[_id == "legal"][0]{titular, nif, domicilio, plazoConservacion, tipoVenta, plazoEntrega, devoluciones},
+  "legal": *[_id == "legal"][0]{
+    titular, nif, domicilio, plazoConservacion, tipoVenta, plazoEntrega, devoluciones,
+    avisoLegalTexto[]{..., _type == "bloqueImagen" => {"url": imagen.asset->url}, _type == "bloqueGaleria" => {..., imagenes[]{..., "url": asset->url}}},
+    privacidadTexto[]{..., _type == "bloqueImagen" => {"url": imagen.asset->url}, _type == "bloqueGaleria" => {..., imagenes[]{..., "url": asset->url}}},
+    cookiesTexto[]{..., _type == "bloqueImagen" => {"url": imagen.asset->url}, _type == "bloqueGaleria" => {..., imagenes[]{..., "url": asset->url}}},
+    condicionesTexto[]{..., _type == "bloqueImagen" => {"url": imagen.asset->url}, _type == "bloqueGaleria" => {..., imagenes[]{..., "url": asset->url}}}
+  },
   "catalogoAjustes": *[_id == "catalogoAjustes"][0]{mostrar, titulo, introduccion, textoBoton, tienda, textoBotonPago},
   "categorias": *[_type == "categoria" && defined(slug.current)] | order(orden asc){
     "slug": slug.current, nombre, descripcion, orden, "imagen": imagen.asset->url, "alt": imagen.alt
@@ -277,7 +287,14 @@ async function desdeSanity(): Promise<Contenido> {
     reservas: { ...datos.reservas, ...Object.fromEntries(Object.entries(r.reservas ?? {}).filter(([, v]) => v !== null)) },
     buscadores: { ...datos.buscadores, ...r.buscadores, imagenCompartir: optimizada(r.buscadores?.imagenCompartir, 'w=1200&h=630&fit=crop&fm=jpg&q=80') },
     cookies: { ...datos.cookies, ...Object.fromEntries(Object.entries(r.cookies ?? {}).filter(([, v]) => v !== null && v !== '')) },
-    legal: { ...datos.legal, ...r.legal },
+    legal: {
+      ...datos.legal,
+      ...r.legal,
+      avisoLegalHtml: aHtml(r.legal?.avisoLegalTexto),
+      privacidadHtml: aHtml(r.legal?.privacidadTexto),
+      cookiesHtml: aHtml(r.legal?.cookiesTexto),
+      condicionesHtml: aHtml(r.legal?.condicionesTexto),
+    },
     catalogo: {
       ...datos.catalogo,
       ...r.catalogoAjustes,
@@ -309,6 +326,7 @@ function desdeArchivo(): Contenido {
     secciones: [],
     paginas: (datos.paginas ?? []).map(({ cuerpo, ...p }) => normalizarPagina(p, parrafosAHtml(cuerpo))),
     enlaces: normalizarEnlaces(datos.enlaces),
+    legal: { ...datos.legal, avisoLegalHtml: '', privacidadHtml: '', cookiesHtml: '', condicionesHtml: '' },
     redirecciones: [],
   };
 }

@@ -45,8 +45,11 @@ const seguimiento = Boolean(c.cookies.mostrar || c.buscadores.ga4 || c.buscadore
       <ul>
         <li><a href="/aviso-legal">Aviso legal</a></li>
         <li><a href="/privacidad">Privacidad</a></li>
-        {hayVenta(c) && <li><a href="/condiciones">Condiciones de venta</a></li>}
-        {seguimiento && <li><a href="#cookies" onclick="window.abrirCookies && window.abrirCookies(); return false;">Cookies</a></li>}
+        <li><a href="/politica-de-cookies">Política de cookies</a></li>
+        {(hayVenta(c) || Boolean(c.legal.condicionesHtml)) && (
+          <li><a href="/condiciones">{hayVenta(c) && !c.legal.condicionesHtml ? 'Condiciones de venta' : 'Condiciones'}</a></li>
+        )}
+        {seguimiento && <li><a href="#cookies" onclick="window.abrirCookies && window.abrirCookies(); return false;">Configurar cookies</a></li>}
       </ul>
     </div>
   </div>
