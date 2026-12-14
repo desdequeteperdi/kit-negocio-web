@@ -527,6 +527,26 @@ const buscadores = defineType({
     interruptor('publicarSitemap', 'Publicar mapa del sitio para buscadores (/sitemap-index.xml)', true, {
       description: 'Genera automáticamente /sitemap-index.xml y /sitemap-0.xml al compilar la web (`npm run build` o Netlify) con todas las páginas públicas, su prioridad y fecha de actualización (`lastmod`), excluyendo páginas ocultas (noindex). Es la URL que se envía en Google Search Console.',
     }),
+    interruptor('sitemapIncluirInicio', 'Sitemap: incluir portada (/)', true),
+    interruptor('sitemapIncluirBlog', 'Sitemap: incluir blog y entradas (/blog)', true),
+    interruptor('sitemapIncluirCatalogo', 'Sitemap: incluir catálogo y productos (/catalogo)', true),
+    interruptor('sitemapIncluirPaginas', 'Sitemap: incluir páginas y landings propias', true),
+    interruptor('sitemapIncluirEnlaces', 'Sitemap: incluir página /enlaces', true),
+    interruptor('sitemapIncluirLegales', 'Sitemap: incluir páginas legales (/aviso-legal, /privacidad, /politica-de-cookies)', true),
+    defineField({
+      name: 'sitemapUrlsExtra',
+      title: 'Sitemap: URLs adicionales',
+      type: 'array',
+      of: [{ type: 'string' }],
+      description: 'Rutas extra para añadir al sitemap (por ejemplo /#servicios, /#sobre, /#contacto o URLs completas).',
+    }),
+    defineField({
+      name: 'sitemapExcluir',
+      title: 'Sitemap: rutas a excluir',
+      type: 'array',
+      of: [{ type: 'string' }],
+      description: 'Rutas exactas que quieras ocultar del sitemap (por ejemplo /privacidad o /aviso-legal).',
+    }),
     texto('searchConsole', 'Código de Google Search Console', {
       description: 'Solo el código de verificación (el valor de "content" de la etiqueta meta). Déjalo vacío si no lo usas.',
       validation: (r) => r.regex(/^[\w-]{20,100}$/, { name: 'código' }).warning('Pega solo el código, sin la etiqueta completa'),

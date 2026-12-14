@@ -31,28 +31,84 @@ const fechaMasReciente = (...fechas) => {
   return max;
 };
 
+function leerEnvLocal() {
+  try {
+    const contenido = readFileSync(new URL('../../.env', import.meta.url), 'utf8');
+    const env = {};
+    for (const linea of contenido.split(/\r?\n/)) {
+      const m = linea.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+      if (!m) continue;
+      env[m[1]] = m[2].replace(/^['"]|['"]$/g, '').trim();
+    }
+    return env;
+  } catch {
+    return {};
+  }
+}
+
+function normalizarRuta(ruta) {
+  if (!ruta || typeof ruta !== 'string') return '';
+  const limpia = ruta.trim();
+  if (!limpia) return '';
+  if (/^https?:\/\//i.test(limpia)) {
+    try {
+      const u = new URL(limpia);
+      return (u.pathname.replace(/\/$/, '') || '/') + (u.hash || '');
+    } catch {
+      return '';
+    }
+  }
+  const conBarra = limpia.startsWith('/') ? limpia : `/${limpia}`;
+  const [path, hash] = conBarra.split('#');
+  const normPath = path.replace(/\/$/, '') || '/';
+  return hash ? `${normPath}#${hash}` : normPath;
+}
+
 async function obtenerEstadoSitemap() {
   const local = leerDatosLocales();
-  let publicarSitemap = local?.buscadores?.publicarSitemap !== false;
+  const envLocal = leerEnvLocal();
+  const bLocal = local?.buscadores ?? {};
+  const config = {
+    publicarSitemap: bLocal.publicarSitemap !== false,
+    incluirInicio: bLocal.sitemapIncluirInicio !== false,
+    incluirBlog: bLocal.sitemapIncluirBlog !== false,
+    incluirCatalogo: bLocal.sitemapIncluirCatalogo !== false,
+    incluirPaginas: bLocal.sitemapIncluirPaginas !== false,
+    incluirEnlaces: bLocal.sitemapIncluirEnlaces !== false,
+    incluirLegales: bLocal.sitemapIncluirLegales !== false,
+    urlsExtra: Array.isArray(bLocal.sitemapUrlsExtra) ? bLocal.sitemapUrlsExtra : [],
+    excluir: new Set((Array.isArray(bLocal.sitemapExcluir) ? bLocal.sitemapExcluir : []).map(normalizarRuta).filter(Boolean)),
+  };
   const rutasNoindex = new Set();
+  const rutasPaginas = new Set();
   const fechasPorRuta = new Map();
   const guardarFecha = (ruta, ...fechas) => {
     const iso = fechaMasReciente(...fechas);
     if (iso) fechasPorRuta.set(ruta, iso);
   };
 
-  const projectId = process.env.SANITY_PROJECT_ID;
+  const projectId = process.env.SANITY_PROJECT_ID || envLocal.SANITY_PROJECT_ID;
   if (projectId) {
     try {
       const client = createClient({
         projectId,
-        dataset: process.env.SANITY_DATASET || 'production',
+        dataset: process.env.SANITY_DATASET || envLocal.SANITY_DATASET || 'production',
         apiVersion: '2025-01-01',
         useCdn: false,
-        token: process.env.SANITY_API_TOKEN || undefined,
+        token: process.env.SANITY_API_TOKEN || envLocal.SANITY_API_TOKEN || undefined,
       });
       const res = await client.fetch(`{
-        "publicarSitemap": *[_id == "buscadores"][0].publicarSitemap,
+        "buscadores": *[_id == "buscadores"][0]{
+          publicarSitemap,
+          sitemapIncluirInicio,
+          sitemapIncluirBlog,
+          sitemapIncluirCatalogo,
+          sitemapIncluirPaginas,
+          sitemapIncluirEnlaces,
+          sitemapIncluirLegales,
+          sitemapUrlsExtra,
+          sitemapExcluir
+        },
         "enlaces": *[_id == "enlaces"][0]{noindex, _updatedAt},
         "legal": *[_id == "legal"][0]._updatedAt,
         "blogAjustes": *[_id == "blogAjustes"][0]._updatedAt,
@@ -64,8 +120,19 @@ async function obtenerEstadoSitemap() {
         "productos": *[_type == "producto" && defined(slug.current) && defined(categoria->slug.current)]{"slug": slug.current, "cat": categoria->slug.current, _updatedAt}
       }`);
 
-      if (typeof res?.publicarSitemap === 'boolean') {
-        publicarSitemap = res.publicarSitemap;
+      const b = res?.buscadores;
+      if (b) {
+        if (typeof b.publicarSitemap === 'boolean') config.publicarSitemap = b.publicarSitemap;
+        if (typeof b.sitemapIncluirInicio === 'boolean') config.incluirInicio = b.sitemapIncluirInicio;
+        if (typeof b.sitemapIncluirBlog === 'boolean') config.incluirBlog = b.sitemapIncluirBlog;
+        if (typeof b.sitemapIncluirCatalogo === 'boolean') config.incluirCatalogo = b.sitemapIncluirCatalogo;
+        if (typeof b.sitemapIncluirPaginas === 'boolean') config.incluirPaginas = b.sitemapIncluirPaginas;
+        if (typeof b.sitemapIncluirEnlaces === 'boolean') config.incluirEnlaces = b.sitemapIncluirEnlaces;
+        if (typeof b.sitemapIncluirLegales === 'boolean') config.incluirLegales = b.sitemapIncluirLegales;
+        if (Array.isArray(b.sitemapUrlsExtra)) config.urlsExtra = b.sitemapUrlsExtra;
+        if (Array.isArray(b.sitemapExcluir)) {
+          config.excluir = new Set(b.sitemapExcluir.map(normalizarRuta).filter(Boolean));
+        }
       }
       if (res?.enlaces?.noindex === true) {
         rutasNoindex.add('/enlaces');
@@ -73,6 +140,7 @@ async function obtenerEstadoSitemap() {
       guardarFecha('/enlaces', res?.enlaces?._updatedAt);
       guardarFecha('/aviso-legal', res?.legal);
       guardarFecha('/privacidad', res?.legal);
+      guardarFecha('/politica-de-cookies', res?.legal);
       guardarFecha('/', ...(res?.portadaBase ?? []));
 
       const fechasEntradas = [];
@@ -89,6 +157,7 @@ async function obtenerEstadoSitemap() {
 
       for (const p of res?.paginas ?? []) {
         const ruta = `/${p.slug}`;
+        rutasPaginas.add(ruta);
         if (p.noindex === true) rutasNoindex.add(ruta);
         guardarFecha(ruta, p._updatedAt);
       }
@@ -102,7 +171,7 @@ async function obtenerEstadoSitemap() {
       }
       guardarFecha('/catalogo', res?.catalogoAjustes, ...fechasProductos);
 
-      return { publicarSitemap, rutasNoindex, fechasPorRuta };
+      return { config, rutasNoindex, rutasPaginas, fechasPorRuta };
     } catch {
       // Si Sanity falla en tiempo de configuración, seguimos con los datos locales.
     }
@@ -116,37 +185,60 @@ async function obtenerEstadoSitemap() {
     if (fecha) fechasPorRuta.set(ruta, new Date(fecha).toISOString());
   }
   for (const p of local?.paginas ?? []) {
-    if (p?.slug && p.noindex === true) rutasNoindex.add(`/${p.slug}`);
+    if (!p?.slug) continue;
+    const ruta = `/${p.slug}`;
+    rutasPaginas.add(ruta);
+    if (p.noindex === true) rutasNoindex.add(ruta);
   }
   if (local?.enlaces?.noindex === true) {
     rutasNoindex.add('/enlaces');
   }
 
-  return { publicarSitemap, rutasNoindex, fechasPorRuta };
+  return { config, rutasNoindex, rutasPaginas, fechasPorRuta };
 }
 
 function prioridadYPeriodo(pathname) {
   const limpio = pathname.replace(/\/$/, '') || '/';
   if (limpio === '/') return { priority: 1.0, changefreq: 'weekly' };
   if (limpio === '/blog' || limpio === '/catalogo') return { priority: 0.9, changefreq: 'weekly' };
-  if (limpio === '/aviso-legal' || limpio === '/privacidad') return { priority: 0.3, changefreq: 'yearly' };
+  if (limpio === '/aviso-legal' || limpio === '/privacidad' || limpio === '/politica-de-cookies') {
+    return { priority: 0.3, changefreq: 'yearly' };
+  }
   if (limpio.startsWith('/blog/categoria/') || limpio.startsWith('/blog/etiqueta/') || limpio === '/enlaces') {
     return { priority: 0.6, changefreq: 'monthly' };
   }
   return { priority: 0.8, changefreq: 'monthly' };
 }
 
-export async function crearModuloSitemap() {
-  const { publicarSitemap, rutasNoindex, fechasPorRuta } = await obtenerEstadoSitemap();
-  if (!publicarSitemap) return null;
+export async function crearModuloSitemap(site = 'https://ejemplo.netlify.app') {
+  const { config, rutasNoindex, rutasPaginas, fechasPorRuta } = await obtenerEstadoSitemap();
+  if (!config.publicarSitemap) return null;
+
+  const base = site.replace(/\/$/, '');
+  const customPages = config.urlsExtra
+    .map((u) => (typeof u === 'string' ? u.trim() : ''))
+    .filter(Boolean)
+    .map((u) => (/^https?:\/\//i.test(u) ? u : `${base}${u.startsWith('/') ? u : `/${u}`}`));
 
   const fechaCompilacion = new Date().toISOString();
 
   return sitemap({
+    customPages,
     filter: (url) => {
       if (RUTAS_EXCLUIDAS.test(url)) return false;
-      const pathname = new URL(url).pathname.replace(/\/$/, '') || '/';
-      return !rutasNoindex.has(pathname);
+      const u = new URL(url);
+      const pathname = u.pathname.replace(/\/$/, '') || '/';
+      const rutaCompleta = u.hash ? `${pathname}${u.hash}` : pathname;
+      if (rutasNoindex.has(pathname) || config.excluir.has(pathname) || config.excluir.has(rutaCompleta)) return false;
+      if (!u.hash) {
+        if (!config.incluirInicio && pathname === '/') return false;
+        if (!config.incluirBlog && (pathname === '/blog' || pathname.startsWith('/blog/'))) return false;
+        if (!config.incluirCatalogo && (pathname === '/catalogo' || pathname.startsWith('/catalogo/'))) return false;
+        if (!config.incluirEnlaces && pathname === '/enlaces') return false;
+        if (!config.incluirLegales && (pathname === '/aviso-legal' || pathname === '/privacidad' || pathname === '/politica-de-cookies')) return false;
+        if (!config.incluirPaginas && rutasPaginas.has(pathname)) return false;
+      }
+      return true;
     },
     serialize: (item) => {
       const pathname = new URL(item.url).pathname.replace(/\/$/, '') || '/';

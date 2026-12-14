@@ -5,7 +5,7 @@ import { crearModuloSitemap } from './src/modulos/sitemap.mjs';
 // El dominio sale de SITE_URL (variable de entorno de Netlify); si no existe, usa la URL que
 // Netlify asigna al sitio y, en local, una de ejemplo. Se usa en sitemap, canónicas y metadatos.
 const site = (process.env.SITE_URL || process.env.URL || 'https://ejemplo.netlify.app').replace(/\/$/, '');
-const moduloSitemap = await crearModuloSitemap();
+const moduloSitemap = await crearModuloSitemap(site);
 
 export default defineConfig({
   site,
