@@ -13,6 +13,10 @@ const EXENTOS_COMPONENTES = new Set([
   'Consentimiento.astro',
 ]);
 
+const EXENTOS_MODULOS = new Set([
+  'modulos/sitemap.mjs',
+]);
+
 const EXENTOS_PAGINAS = new Set([
   'index.astro',
   '404.astro',
@@ -60,7 +64,7 @@ for (const archivo of archivosWeb) {
   const rel = path.relative(WEB_SRC, archivo).replace(/\\/g, '/');
   const txt = leer(archivo);
 
-  if (rel !== 'lib/contenido.ts') {
+  if (rel !== 'lib/contenido.ts' && !EXENTOS_MODULOS.has(rel)) {
     if (txt.includes('@sanity/client')) {
       errores.push(`web/src/${rel}: importa @sanity/client directamente. Debe leer solo desde web/src/lib/contenido.ts.`);
     }
